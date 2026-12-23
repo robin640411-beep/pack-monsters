@@ -101,7 +101,7 @@ function pop(title,body,kind=''){
 }
 function close(){dialog='';overlay.innerHTML='';if(!home&&s.phase==='battle')schedule()}
 function render(){
- Duel.stopClock();save();document.body.className=home?'lobby':s.phase;document.body.style.setProperty('--mat',meta.mat||'#3826a0');
+ Duel.stopClock();save();document.body.className=home?'lobby':s.phase;document.body.style.setProperty('--mat',typeof Board!=='undefined'?Board.shopBgColor(meta.mat):meta.mat||'#3826a0');
  app.innerHTML=home?front():s.phase==='heroes'?heroesScreen():s.phase==='shop'?shop():s.phase==='battle'?fight():s.phase==='result'?result():s.phase==='lesson'?lesson():packScreen();
  if(!home&&s.training&&s.phase==='shop'){app.querySelectorAll('button').forEach(b=>{if(!['night','settings','rules'].includes(b.dataset.act))b.disabled=true})}
  if(!home&&s.evo.length){
@@ -169,10 +169,13 @@ function rules(){
  <h3>錯印效果 · 試玩設定</h3>${G.slice(1).map(t=>`<p>${t}</p>`).join('')}`)
 }
 function settings(){
- let unlocked=Object.keys(F).filter(f=>cards.filter(x=>x.faction===f).every(x=>meta.book[x.id]));
+ let cur=typeof Board!=='undefined'?Board.normalizeMat(meta.mat):'auto',split=meta.splitMat!==false;
+ let grid=typeof Board!=='undefined'?`<div class="matGrid"><button class="matOpt full ${cur==='auto'?'on':''}" data-act="mat:auto"><i style="--sw:linear-gradient(135deg,#1ea8c4,#ff69c4)">✨</i><div><strong>自動拼接（依主力種族）</strong><small>依我方與對手陣容自動切換微縮牌桌</small></div></button>${Board.ORDER.map(id=>{let th=Board.THEMES[id];return `<button class="matOpt ${cur===id?'on':''}" data-act="mat:${id}"><i style="--sw:${th.swatch}">${th.badge}</i><div><strong>${th.name}</strong><small>${th.sub}</small></div></button>`}).join('')}</div>`:'';
  pop('設定',`<div class="settings">${btn('sound',ic(meta.sound?'Volume2':'VolumeX')+'遊戲音效　'+(meta.sound?'開':'關'))}${btn('fast',ic('Zap')+'買包後立即拆開　'+(meta.fast?'開':'關'))}${btn('speed',ic('FastForward')+'戰鬥速度　'+meta.speed+'×')}${btn('help','玩法指南')}${btn('pool',ic('Ghost')+'同日對戰池')}${btn('exchange','沙盒陣容交換')}${btn('rules','賽事規則')}${!home?btn('home','存檔並回主畫面','yellow'):''}</div>
- <p>對戰墊　<select id="mat"><option value="">午夜紫</option>${unlocked.map(f=>`<option ${meta.mat===color[Object.keys(F).indexOf(f)%5+1]?'selected':''} value="${color[Object.keys(F).indexOf(f)%5+1]}">${F[f]}</option>`).join('')}</select></p>
- <small>收集同種族全套可解鎖對戰墊。進度與段位自動存在此瀏覽器。排位使用同日對戰池，結算分數為勝場減 4，最低 0 分。</small>`, 'config')
+ <h3>牌桌微縮造景與對戰墊</h3>
+ <label class="mod"><input type="checkbox" id="splitMat" ${split?'checked':''}><div><b>雙人拼接對戰桌</b><br>開啟後，上半微縮造景與牌墊會隨對手主力種族自動變化；關閉則整張牌桌統一為你選的主題。</div></label>
+ ${grid}
+ <small>進度與段位自動存在此瀏覽器。排位使用同日對戰池，結算分數為勝場減 4，最低 0 分。</small>`, 'config')
 }
 function skill(){
  let h=heroes[s.hero-1],text=h.effect,action='';
@@ -247,11 +250,12 @@ function action(str){
  let [a,r]=str.split(':'),i=+r,config=dialog==='config';beep();
  if(a==='close'){if(dialog==='evolve')return;close();return}
  if(!home&&s.phase==='battle'&&a==='pause'){paused=!paused;Duel.sync();return}
- if(a==='sound'||a==='speed'||a==='fast'){
+ if(a==='sound'||a==='speed'||a==='fast'||a==='mat'){
  if(a==='sound')meta.sound=!meta.sound;
  else if(a==='speed')meta.speed=meta.speed>=3?1:meta.speed+1;
- else meta.fast=!meta.fast;
- if(!home&&s.phase==='battle'){save();Duel.sync()}else render();if(config)settings();return
+ else if(a==='fast')meta.fast=!meta.fast;
+ else meta.mat=r;
+ if(!home&&s.phase==='battle'){save();if(a==='mat')render();else Duel.sync()}else render();if(config)settings();return
  }
  if(a==='exchange')return exchangeDialog();
  if(a==='copyCode'){let el=$('#myCode');el.select();if(navigator.clipboard?.writeText)navigator.clipboard.writeText(el.value).then(()=>toast('已複製陣容碼')).catch(()=>toast('長按文字複製代碼'));else toast('長按文字複製代碼');return}
@@ -335,7 +339,7 @@ document.addEventListener('click',e=>{
  if(matching||opening||performance.now()<held)return;
  let b=e.target.closest('[data-act]');if(b&&!b.disabled)action(b.dataset.act);else if(e.target.classList.contains('shade'))action('close')
 });
-document.addEventListener('change',e=>{if(e.target.id==='race'){page=0;filter=e.target.value;book()}if(e.target.id==='mat'){meta.mat=e.target.value;render()}});
+document.addEventListener('change',e=>{if(e.target.id==='race'){page=0;filter=e.target.value;book()}if(e.target.id==='splitMat'){meta.splitMat=e.target.checked;save();render();if(dialog==='config')settings()}});
 let point,hold,drag,swipe;
 document.addEventListener('pointerdown',e=>{
  let b=e.target.closest('[data-ref]');

@@ -1,6 +1,6 @@
 
 "use strict";
-const canSync=()=>location.protocol==='https:'||['127.0.0.1','localhost'].includes(location.hostname);
+const canSync=()=>!location.hostname.endsWith('.github.io')&&(location.protocol==='https:'||['127.0.0.1','localhost'].includes(location.hostname));
 const standard=()=>!s.training&&[0,1].includes(s.mode)&&!s.mods.length;
 let matching=false,retrying=false;
 async function api(path,body,timeout=5000){
@@ -75,8 +75,9 @@ async function poolDialog(){
  if(dialog!=='pool')return;
  if(!online)data={days:globalThis.PM_AI.map((rows,i)=>({day:i+1,humans:0,total:rows.length}))};
  const players=sum(data.days,d=>d.humans),count=sum(data.days,d=>d.total),queued=Object.keys(meta.pending||{}).length;
- pop('同日對戰池',`<div class="poolHero"><b>${online?'雲端陣容':'本機備用陣容'}</b><strong>${count.toLocaleString('en-US')}</strong><div>真人 ${players}　·　AI ${count-players}</div></div>
- <p class="muted">${online?'標準與排位每晚記錄匿名陣容，從當天 100 筆中隨機抽取對手，排除自己與前一天的對手。':'目前僅顯示本機 AI，連線後可查看雲端對戰池。'}${queued?'　待補傳 '+queued+' 筆。':''}</p>
+ const isPages=location.hostname.endsWith('.github.io');
+ pop('同日對戰池',`<div class="poolHero"><b>${online?'雲端陣容':isPages?'1–15 天 AI 模擬對戰池':'本機備用陣容'}</b><strong>${count.toLocaleString('en-US')}</strong><div>真人 ${players}　·　AI ${count-players}</div></div>
+ <p class="muted">${online?'標準與排位每晚記錄匿名陣容，從當天 100 筆中隨機抽取對手，排除自己與前一天的對手。':isPages?'已內建 AI 模擬真實玩家留下的 Day 1–15 完整對戰陣容（每日 100 筆，共 1,500 筆），每晚依天數隨機配對。':'目前僅顯示本機 AI，連線後可查看雲端對戰池。'}${queued?'　待補傳 '+queued+' 筆。':''}</p>
  <table><thead><tr><th>天數</th><th>真人</th><th>AI</th><th>總數</th></tr></thead><tbody>
  ${data.days.map(d=>`<tr class="${s&&d.day===s.day?'currentDay':''}"><th>Day ${d.day}</th><td>${d.humans}</td><td>${d.total-d.humans}</td><td>${d.total}</td></tr>`).join('')}</tbody></table>
  <p class="muted">新隊伍先替換 AI，滿 100 筆真人後更新最早的紀錄。若無可配對的其他玩家，會從當天 AI 備份抽取。每日挑戰、沙盒與練習不會上傳。</p>
