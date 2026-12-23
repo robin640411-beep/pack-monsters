@@ -5,7 +5,7 @@ const Duel=(()=>{
  const clamp=(x,l=0,h=1)=>Math.min(h,Math.max(l,x)),mix=(a,b,p)=>a+(b-a)*p,seg=(x,a,b)=>clamp((x-a)/(b-a)),ease=t=>1-(1-t)**3;
  const TAU=2*Math.PI,rose='#ff557c',aqua='#51f4ff',gold='#ffe344',ink='#11091e',white='#fffbed';
  const paint={dragon:'#ff9324',goo:'#aeff45',clockwork:'#55faff',arcade:'#3bfcff',dicefolk:'#ff76ed',spirit:'#cf8fff',sweet:'#ff96c2',dino:'#a5ff74',neutral:gold};
- const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const reduce=()=>!!(typeof meta!=='undefined'&&meta.reduced);
  let stage=null,diorama=null,raf=0,heldCard=false,carry=null,t0=0;
  let vfxRng=2463534242;
  function rnd(){vfxRng^=vfxRng<<13;vfxRng^=vfxRng>>>17;vfxRng^=vfxRng<<5;return (vfxRng>>>0)/4294967296}
@@ -229,14 +229,14 @@ const Duel=(()=>{
   return `<div class="stage fight">${hud()}${teamBar(1)}
    <div class="mat" data-top="${pair.top}" data-bot="${pair.bot}">
     <canvas class="dioramaLayer" aria-hidden="true"></canvas>
-    <div class="dioramaSlot topZone">${topT?`<span class="dioramaTag">${topT.badge} ${topT.name}</span>`:''}</div>
+    <div class="dioramaSlot topZone"></div>
     <div class="playmat">
      <div class="arenaLogo">${mark()}</div>
      ${row(1)}
      <div class="space"></div>
      ${row(0)}
     </div>
-    <div class="dioramaSlot botZone">${botT?`<span class="dioramaTag">${botT.badge} ${botT.name}</span>`:''}</div>
+    <div class="dioramaSlot botZone"></div>
     <canvas class="burstLayer" aria-hidden="true"></canvas>
    </div>
    ${teamBar(0)}
@@ -590,10 +590,10 @@ const Duel=(()=>{
    }
    if(hit&&a&&b&&m.contact&&!m.fired.has('impact')){
     m.fired.add('impact');
-    const imp=xy(a.p,b.p,.9);
+    const imp=xy(a.p,b.p,.88);
     const big=finisher||m.crit;
-    emitBurst(imp.x,imp.y,big?48:26,color,{alt:white,spMin:80,spMax:big?340:230,gravity:90,szMin:2.8,szMax:big?7.2:5.8,lifeMin:0.26,lifeMax:big?0.72:0.5});
-    emitRingWave(imp.x,imp.y,big?28:16,color,1,1,big?260:175,big?0.48:0.34);
+    emitBurst(imp.x,imp.y,big?62:38,color,{alt:white,spMin:95,spMax:big?370:275,gravity:85,szMin:3.2,szMax:big?8.2:6.8,lifeMin:0.32,lifeMax:big?0.82:0.62});
+    emitRingWave(imp.x,imp.y,big?34:22,color,1,1,big?285:205,big?0.52:0.4);
    }
    if(hit&&!m.fired.has('buffs')){
     m.fired.add('buffs');

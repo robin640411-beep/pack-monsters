@@ -186,7 +186,7 @@ table{border-collapse:collapse;width:100%;text-align:center;font-size:14px}td,th
  .fan{width:min(47dvh,490px)}.logo h1{font-size:min(10dvh,99px)}.home nav{margin-top:3.2dvh}.brand{font-size:21px}
  .store,.fight{min-height:min(100dvh,1020px);border-inline:1px solid #fff2}
 }
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+body.reducedMotion *{animation:none!important;transition:none!important}
 
 
 @media(max-width:759px){.fan{width:min(82%,43dvh,425px)}}

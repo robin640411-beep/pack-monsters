@@ -54,4 +54,4 @@
 @media(max-height:680px){.stage.fight{gap:5px;padding-top:max(7px,env(safe-area-inset-top));padding-bottom:max(8px,env(safe-area-inset-bottom))}.dioramaSlot{min-height:clamp(22px,7.4dvh,56px);padding:2px 10px}.playmat{padding:7px 7px}.mat .space{height:clamp(16px,3.6dvh,28px)}.teamline{height:27px}}
 @media(max-aspect-ratio:1/1) and (max-width:355px){.teamline{gap:5px}.teamline span{padding-inline:6px}}
 @media(min-aspect-ratio:3/4){.playmat .side{width:min(100%,45dvh);min-width:245px;align-self:center}.playmat{padding-block:10px}}
-@media(prefers-reduced-motion:reduce){.sending *,.fight *{transition:none!important;animation:none!important}.market.retire,.sending .market{visibility:hidden}}
+body.reducedMotion .sending *,body.reducedMotion .fight *{transition:none!important;animation:none!important}body.reducedMotion .market.retire,body.reducedMotion .sending .market{visibility:hidden}
