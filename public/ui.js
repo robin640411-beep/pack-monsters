@@ -72,7 +72,7 @@ function unit(x,ref,action='inspect'){
 function shop(){
  let h=heroes[s.hero-1];
  return `<div class="stage store">${hud()}
- <section class="market"><div class="line"><h3>${ic('Store')}每日商店</h3>${btn('refresh',ic('RefreshCw',17)+'刷新 '+(reroll()?coin(reroll()):'免費'),'tiny',reroll()>s.gold)}</div>
+ <section class="market"><div class="line"><h3>${ic('Store')}每日商店</h3>${standard()?btn('pool',ic('Ghost',16)+'對戰池','poolBtn'):''}${btn('refresh',ic('RefreshCw',17)+'刷新 '+(reroll()?coin(reroll()):'免費'),'tiny',reroll()>s.gold)}</div>
  <div class="shelf">${s.shop.map((p,i)=>p?btn('buy:'+i,packFace(p,i)+coin(price(p)),`offer ${s.gold<price(p)?'poor':''}`):'<div class="sold">售罄</div>').join('')}</div></section>
  <div class="status">${target?btn('cancel',ic('X',16)+'取消　'+targetText(),'strip'):btn('notes',s.notes[0]||'查看紀錄','strip')}</div>
  <section class="field"><div class="line"><h3>出戰隊伍 <small>${team().length}/5</small></h3>${btn('arrange',ic('WandSparkles',16)+'自動上陣','linkBtn')}</div>
@@ -86,7 +86,7 @@ function shop(){
 function fight(){
  let {frames,ghost}=s.fight,f=frames[s.frame],last=s.frame===frames.length-1;
  const line=d=>`<div class="board side">${f.B[d].map((x,i)=>x?`<button data-act="inspect:f${d}${i}" data-ref="f${d}${i}" data-u="${x.u}" class="unit">${face(x)}</button>`:'<div class="empty"></div>').join('')}</div>`;
- return `<div class="stage fight">${hud()}<div class="line"><h3>${ghost.name}</h3><small>第 ${s.day} 天 · ${ghost.player?'玩家幽靈':'種子幽靈'}</small></div>${line(1)}
+ return `<div class="stage fight">${hud()}<div class="line"><h3>${ghost.name}</h3><small>第 ${s.day} 天 · ${s.fight.source||'歷史陣容'}</small></div>${line(1)}
  <div class="mid"><b>${f.title}</b><span>${f.log.slice(-3).join(' · ')}</span></div>${line(0)}
  <div class="line"><h3>${heroes[s.hero-1].name} · 我方</h3><small>戰況 ${s.frame+1}/${frames.length}</small></div>
  <progress value="${s.frame+1}" max="${frames.length}"></progress>
@@ -97,6 +97,7 @@ function result(){
  return `<div class="stage result">${hud()}<div class="victory">${ic(s.wins===s.goal?'Crown':win>0?'Trophy':win<0?'Heart':'Shield',60)}<h2>${s.over?s.wins===s.goal?'冠軍誕生！':s.honor?'賽季結束':'榮譽歸零':['戰敗','平手','勝利！'][win+1]}</h2><b>第 ${s.day} 夜　${['榮譽 −'+s.day,'榮譽不變','勝場 +1'][win+1]}</b></div>
  <div class="board">${s.board.map((x,i)=>unit(x,'b'+i)).join('')}</div>
  <div class="line">${s.record.map(x=>`<i class="record r${x}">${['敗','和','勝'][x+1]}</i>`).join('')}</div>
+ ${!s.training?btn('pool',ic('Ghost',18)+(s.fight.source||'歷史陣容')+' · '+s.fight.ghost.name+(s.fight.stats?'　真人 '+s.fight.stats.humans+'/100':''),'poolBtn'):''}
  <p>累積 ${s.wins} 勝　·　拆包 ${s.opened} 次　·　擊殺 ${s.kills} 隻</p>
  <div class="row">${btn('replay',ic('RotateCw')+'重播','tiny')}${btn('log','戰鬥紀錄','tiny')}${s.over?btn('poster',ic('Share2')+'戰報','tiny'):''}</div>
  ${btn(s.over?'end':'next',s.over?'返回主畫面':s.training?'領取三連材料':'進入第 '+(s.day+1)+' 天','cta')}</div>`
@@ -170,7 +171,7 @@ function book(){
  <div class="line">${btn('prev',ic('ChevronLeft')+'上頁','tiny',!page)}${page+1} / ${pages}${btn('more','下頁'+ic('ChevronRight'),'tiny',page>=pages-1)}</div><p class="muted">點剪影也能查能力。取得怪物後，卡冊會顯示彩色立繪。</p>`,'book')
 }
 function history(){
- pop('戰績與收藏',`<h3>${ic('Trophy')}${rank()}　${meta.rank} 分</h3>
+ pop('戰績與收藏',`${btn('pool',ic('Ghost')+'同日對戰池','tiny')}<h3>${ic('Trophy')}${rank()}　${meta.rank} 分</h3>
  <p>本機近 ${meta.history.length} 局　·　${meta.history.filter(x=>x.champ).length} 次奪冠</p>
  <div class="strip">變體 ${Object.values(meta.book).filter(x=>x.rare).length}　閃卡 ${Object.values(meta.book).filter(x=>x.holo).length}　金章 ${Object.values(meta.book).filter(x=>x.champ).length}</div>
  <p>${[['rich','大金主'],['packs','剪刀手傳說'],['holo','全息展覽館']].map(([k,n])=>(meta.awards[k]?'★':'☆')+n).join('　')}</p>
@@ -182,7 +183,7 @@ function help(){
  <p>戰場最多 5 隻。拖曳換位或點卡操作，按住 0.18 秒查能力。普通怪賣 1 金，閃卡 2 金，每張貼紙多 1 金。食物和貼紙可拖到怪物身上。</p>
  <h3>3　湊三張同名怪</h3><p>兩張可預疊省格。三張自動進化，基本攻血翻倍，保留永久加成，再選一個跨族特技。普通怪能貼兩張貼紙，閃卡能貼三張。</p>
  <h3>4　夜晚自動對戰</h3><p>人數多的一方先攻，平手隨機。雙方由左至右輪流撞擊，優先打嘲諷。青色泡泡代表聖盾，金色底座代表嘲諷。雙方全滅或 80 次碰撞算和局。</p>
- <p>起始 28 榮譽，輸一場扣當天天數，歸零淘汰。15 天內累積 10 勝奪冠。對手預設由本機每天 40 組種子幽靈中抽出，設定中可匯入朋友的陣容。</p>${btn('rules','查看機率與異變','tiny')}`)
+ <p>起始 28 榮譽，輸一場扣當天天數，歸零淘汰。15 天內累積 10 勝奪冠。標準與排位會將黃昏結算後的匿名陣容存入雲端，並從同一天的 100 筆陣容中隨機配對。離線時使用 AI 備份。</p>${btn('rules','查看機率與異變','tiny')}`)
 }
 function rules(){
  pop('賽事規則',`${s&&!home?`<p>${modes[s.mode]}　種子 ${esc(s.seed)}</p><p>第 ${s.day} 天 · ${s.goal} 勝通關 · 上限 ${s.limit} 天</p>${s.mods.map(n=>`<p><b>${mods[n-1].name}</b> ${mods[n-1].effect}</p>`).join('')}`:''}
@@ -191,9 +192,9 @@ function rules(){
 }
 function settings(){
  let unlocked=Object.keys(F).filter(f=>cards.filter(x=>x.faction===f).every(x=>meta.book[x.id]));
- pop('設定',`<div class="settings">${btn('sound',ic(meta.sound?'Volume2':'VolumeX')+'遊戲音效　'+(meta.sound?'開':'關'))}${btn('fast',ic('Zap')+'買包後立即拆開　'+(meta.fast?'開':'關'))}${btn('speed',ic('FastForward')+'戰鬥速度　'+meta.speed+'×')}${btn('help','玩法指南')}${btn('exchange','幽靈陣容交換')}${btn('rules','賽事規則')}${!home?btn('home','存檔並回主畫面','yellow'):''}</div>
+ pop('設定',`<div class="settings">${btn('sound',ic(meta.sound?'Volume2':'VolumeX')+'遊戲音效　'+(meta.sound?'開':'關'))}${btn('fast',ic('Zap')+'買包後立即拆開　'+(meta.fast?'開':'關'))}${btn('speed',ic('FastForward')+'戰鬥速度　'+meta.speed+'×')}${btn('help','玩法指南')}${btn('pool',ic('Ghost')+'同日對戰池')}${btn('exchange','沙盒陣容交換')}${btn('rules','賽事規則')}${!home?btn('home','存檔並回主畫面','yellow'):''}</div>
  <p>對戰墊　<select id="mat"><option value="">午夜紫</option>${unlocked.map(f=>`<option ${meta.mat===color[Object.keys(F).indexOf(f)%5+1]?'selected':''} value="${color[Object.keys(F).indexOf(f)%5+1]}">${F[f]}</option>`).join('')}</select></p>
- <small>收集同種族全套可解鎖對戰墊。進度與段位自動存在此瀏覽器。排位對戰使用種子幽靈，結算分數為勝場減 4，最低 0 分。</small>`, 'config')
+ <small>收集同種族全套可解鎖對戰墊。進度與段位自動存在此瀏覽器。排位使用同日對戰池，結算分數為勝場減 4，最低 0 分。</small>`, 'config')
 }
 function skill(){
  let h=heroes[s.hero-1],text=h.effect,action='';
@@ -285,16 +286,17 @@ function action(str){
  close();
  switch(a){
  case 'home':home=true;target='';break;
- case 'resume':home=false;break;
+ case 'resume':home=false;if(s.awaiting)return multiplayer();break;
  case 'restart':return pop('開啟新局？',`<p>目前的對局將被取代，卡冊與已完成的戰績都會保留。</p>${btn('abandon','結束這局並選擇模式','red')}`);
  case 'abandon':s=null;render();return action('modes');
- case 'modes':return pop('遊戲模式',modes.map((v,j)=>btn('mode:'+j,`<strong>${ic(modeIcon[j])} ${v}${mode===j?' ✓':''}</strong>${['自由組隊，15 天內挑戰 10 勝。',rank()+' · 在本機累積段位積分。',today()+' · '+mods[hash(today())%10].name+'，每日同一種子。','調整金幣、榮譽、種子與十種店鋪異變。'][j]}`,'choice')).join(''));
+ case 'modes':return pop('遊戲模式',modes.map((v,j)=>btn('mode:'+j,`<strong>${ic(modeIcon[j])} ${v}${mode===j?' ✓':''}</strong>${['同日雲端配對，15 天內挑戰 10 勝。',rank()+' · 同日雲端配對，本機累積段位。',today()+' · '+mods[hash(today())%10].name+'，每日同一種子。','調整金幣、榮譽、種子與十種店鋪異變。'][j]}`,'choice')).join(''));
  case 'mode':mode=i;break;
  case 'train':training();break;
  case 'start':if(mode===3)return sandbox();startGame(mode===2?today():newSeed());break;
  case 'choose':choose(i);break;
  case 'settings':return settings();
  case 'help':return help();
+ case 'pool':return poolDialog();
  case 'rules':return rules();
  case 'history':return history();
  case 'book':filter='';page=0;return book();
@@ -328,7 +330,7 @@ function action(str){
  case 'peel':getSticker(ref(inspected).st.splice(i,1)[0]);s.gold--;s.used=true;break;
  case 'replace':{let [from,to]=inspected;paste(ref(to),ref(from),i);s.stash.splice(+from.slice(1),1)}break;
  case 'cancel':target='';break;
- case 'night':if(!team().length)return pop('尚未派出怪物',`<p>可先買包，或從手牌選一張怪物上場。空隊出戰會扣除 ${s.day} 點榮譽。</p>${btn('empty','跳過本日並認輸','red')}`);target='';paused=false;night();break;
+ case 'night':if(!team().length)return pop('尚未派出怪物',`<p>可先買包，或從手牌選一張怪物上場。空隊出戰會扣除 ${s.day} 點榮譽。</p>${btn('empty','跳過本日並認輸','red')}`);return multiplayer();
  case 'empty':target='';paused=false;night();finish();break;
  case 'pause':paused=!paused;break;
  case 'skip':s.frame=s.fight.frames.length-1;ghostReplay=false;finish();break;
@@ -351,7 +353,7 @@ async function poster(){
  try{let png=c.toDataURL();pop('賽季戰報',`<img style="width:100%" src="${png}" alt="賽季戰報"><a class="tiny" download="戰報.png" href="${png}">下載戰報</a>`)}catch{pop('賽季戰報',c.outerHTML);$('canvas').getContext('2d').drawImage(c,0,0)}
 }
 document.addEventListener('click',e=>{
- if(opening||performance.now()<held)return;
+ if(matching||opening||performance.now()<held)return;
  let b=e.target.closest('[data-act]');if(b&&!b.disabled)action(b.dataset.act);else if(e.target.classList.contains('shade'))action('close')
 });
 document.addEventListener('change',e=>{if(e.target.id==='race'){page=0;filter=e.target.value;book()}if(e.target.id==='mat'){meta.mat=e.target.value;render()}});
@@ -423,7 +425,7 @@ function readGhost(code){
 }
 function exchangeDialog(){
  if(!meta.player)meta.player=newSeed();save();let code=ghostCode(),entries=Object.values(meta.ghosts||{});
- pop('幽靈陣容交換',`<p>在商店整編後複製目前陣容。另一台裝置可貼入代碼，在標準或沙盒模式的同一天遇到這支隊伍。</p>
+ pop('幽靈陣容交換',`<p>在商店整編後複製目前陣容。另一台裝置可貼入代碼，在沙盒模式的同一天遇到這支隊伍。</p>
  ${code?`<textarea readonly id="myCode">${code}</textarea>${btn('copyCode',ic('Copy')+'複製第 '+s.day+' 天陣容','tiny')}`:'<p>組好隊伍後，在商店的設定中取得陣容碼。</p>'}
  <p>匯入其他裝置的隊伍</p><textarea id="theirCode" maxlength="4810" placeholder="PM4-…"></textarea>${btn('importCode',ic('Ghost')+'加入對手','tiny')}
  <p>本機已存 ${entries.length} 組。優先遇見匯入的隊伍，連續兩天會避開同一名玩家。資料不會自動上傳。</p>

@@ -1,5 +1,5 @@
 const fs=require('fs'),assert=require('assert');
-eval(['db','game','battle'].map(f=>fs.readFileSync('dist/'+f+'.js','utf8')).join('\n')+'\n('+test.toString()+')()')
+global.window={addEventListener(){}};eval(['db','game','battle','ai','roster','cloud'].map(f=>fs.readFileSync('public/'+f+'.js','utf8')).join('\n')+'\n('+test.toString()+')()')
 function test(){
 let seen=new Set(),stats=[0,0,0],total=0,draw=0;
 for(let i=0;i<240;i++){

@@ -1,23 +1,5 @@
 "use strict";
-// Each seed defines 40 distinct contenders for each day, independent of player strength.
-function opponent(day,n){
- const [seed,uid]=[s.rng,s.uid];s.rng=hash('4.0.0/'+day+'/'+n);
- const w=odds[Math.min(day,12)-1],fav=races[n%8],count=Math.min(5,day+1+Number(day>1&&n%3===0)-Number(day===1&&n%5===0));
- let units=range(count).map((i)=>{
- let r=random()*100,t=w.findIndex(v=>(r-=v)<0)+1;
- let x=card(pick(cards.filter(c=>c.tier===t&&(i%2||c.faction===fav))).id);
- x.u=-1-i;
- if(day>=5&&i===0&&n%4<=Math.floor((day-5)/4)){
- x.holo=true;x.trait=pick(traits.filter(y=>y.sourceFaction!==faction(x))).id;buff(x,x.a,x.h)
- }
- if(day>2)buff(x,Math.floor(random()*day*.57),Math.floor(random()*day*.57));
- if(random()<.08+day*.025)x.st.push(sticker(1,Math.min(4,w.length)));
- return x
- });
- s.rng=seed;s.uid=uid;
- return {n,name:['薄荷','深夜','彗星','閃電','琥珀','霓虹','月光','幸運'][n%8]+['店長','收藏家','玩家','獵人','博士'][Math.floor(n/8)],hero:1+n%12,units,day}
-}
-function battle(ghost){
+function battle(ghost,simulating=false){
  let damage={},uid=50000,B=[s.board.map(x=>x&&clone(x)),clone(ghost.units)],frames=[],messages=[],dead=[[],[]],out=[[],[]],jobs=[],ops=0,strikes=0;
  const sides=[s.hero,ghost.hero],row=d=>B[d].filter(x=>x&&x.h>0),friends=x=>row(x.d),foes=x=>row(1-x.d),pow=x=>x.silent||x.token&&!x.native?'':x.id,hasKey=(x,k)=>!x.silent&&x.keys.includes(k)||tag(x)?.keywords.includes(k),race=(x,f)=>x&&(mod(9)||is(x,f)),st=(x,n)=>x.st.filter(j=>j===stickers[n-1].id).length;
  const best=(a,f)=>a.slice().sort((x,y)=>f(y)-f(x))[0],ally=(x,n)=>B[x.d][x.pos+n],near=x=>[ally(x,-1),ally(x,1)].filter(y=>y&&y.h>0),luckOf=x=>luck(friends(x),sides[x.d]),test=(x,p)=>chance(p,luckOf(x));
@@ -27,7 +9,7 @@ function battle(ghost){
  function gift(x,y){if(!x.d){give(y);say('獲得 '+(y.name||S[y]?.name||'獎勵'))}}
  function init(x,d,pos){x.d=d;x.pos=pos;x.max=x.h;x.shield=!!hasKey(x,'SHIELD');x.q=x.q||0;x.actions=0;return x}
  B.forEach((a,d)=>{while(a.length<5)a.push(null);a.forEach((x,i)=>x&&init(x,d,i))});
- function snap(title,from,to){frames.push({title,log:messages.splice(0),from:from?.u,to:to?.u,B:clone(B),damage});damage={}}
+ function snap(title,from,to){if(simulating){messages.length=0;return}frames.push({title,log:messages.splice(0),from:from?.u,to:to?.u,B:clone(B),damage});damage={}}
  function spawn(x,id,a,h,keys=[],labels='分身',attrs={}){
  let d=x.d,i=B[d][x.pos]?B[d].indexOf(null):x.pos;if(i<0||ops++>850)return;
  let y=init({id,u:uid++,keys:[...keys],a:Math.max(0,a),h:Math.max(1,h),st:[],label:labels,token:true,...attrs},d,i);
@@ -298,13 +280,13 @@ function battle(ghost){
  return {frames,win,ghost,strikes}
 }
 function night(){
- dusk();let n=pick(range(40).filter(i=>i!==s.last));s.last=n;
- let ghost=opponent(s.day,n);
+ dusk();
  const shared=Object.values(meta.ghosts||{}).filter(g=>g.day===s.day&&g.player!==s.previousPlayer&&g.player!==meta.player);
- if(!s.training&&[0,3].includes(s.mode)&&shared.length)ghost=pick(shared);
- s.previousPlayer=ghost.player||'';
- if(s.training){ghost.name='練習夥伴';ghost.hero=1;let x=card('neu_05');ghost.units=[{...x,u:-1,a:1,h:1}]}
- s.fight=battle(ghost);s.frame=0;s.phase='battle'
+ if(s.training){
+  let x=card('neu_05');return openArena({name:'練習夥伴',hero:1,units:[{...x,u:-1,a:1,h:1}]},'練習')
+ }
+ if(s.mode===3&&shared.length)return openArena(pick(shared),'匯入陣容')
+ openArena(offlinePool(s.day),s.mode===2?'每日 AI':'本機 AI')
 }
 function finish(){
  if(s.phase!=='battle')return;if(s.replay){s.replay=false;s.phase='result';return}
@@ -315,7 +297,7 @@ function finish(){
  if(s.over){
  if(s.wins>=10){team().forEach(x=>record(x,true));if(team().filter(x=>x.holo).length===5)meta.awards.holo=true}
  if(s.mode===1)meta.rank=Math.max(0,meta.rank+s.wins-4);
- meta.history.unshift({mode:s.mode,hero:s.hero,day:s.day,seed:s.seed,wins:s.wins,honor:s.honor,champ:s.wins===s.goal,team:team().map(x=>x.id)});
+ meta.history.unshift({encounters:s.encounters,mode:s.mode,hero:s.hero,day:s.day,seed:s.seed,wins:s.wins,honor:s.honor,champ:s.wins===s.goal,team:team().map(x=>x.id)});
  meta.history.length=Math.min(50,meta.history.length)
  }
 }

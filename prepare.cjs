@@ -6,5 +6,5 @@ for(let name of 'Volume2 VolumeX Settings BookOpen Swords Backpack GalleryVertic
  if(!lucide[name]){console.log(name);continue}
  icons[name]=lucide[name].map(([t,p])=>'<'+t+' '+Object.entries(p).map(([k,v])=>k+'="'+v+'"').join(' ')+'/>').join('')
 }
-fs.writeFileSync('dist/db.js','const [cards,heroes,stickers,traits,mods,icons]='+JSON.stringify([...all,icons])+';')
-;(async()=>{for(let c of cards)await sharp(src+c.artPath).resize(540).webp({quality:85}).toFile('dist/art/'+c.id+'.webp')})()
+fs.writeFileSync('public/db.js','const [cards,heroes,stickers,traits,mods,icons]='+JSON.stringify([...all,icons])+';')
+;(async()=>{for(let c of cards)await sharp(src+c.artPath).resize(540).webp({quality:85}).toFile('public/art/'+c.id+'.webp')})()
