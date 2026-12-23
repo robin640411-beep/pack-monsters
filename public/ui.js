@@ -21,7 +21,7 @@ function face(x,style='small',extra=''){
  if(typeof x==='string')return `<div class="stickerItem">${stickerBadge(x)}<strong>${S[x].name.replace('貼紙','')}</strong></div>`;
  if(!x.id)return `<div class="item ${x.kind}">${ic(x.kind==='pack'?'Package':x.kind==='snack'?'Candy':'Ticket',28)}<b>${x.name}</b>${x.kind==='snack'?`+${x.a}/+${x.h}`:x.kind==='pack'?x.n+' 選 '+x.k:'閃卡'}</div>`;
  let c=C[x.id],t=c.tier,big=style==='large',title=x.label||(x.hatch?'聖盾幻彩龍':c.name);
- return `<div class="card ${style} ${extra} ${x.holo?'foil':''} ${x.g?'glitch':''} ${x.shield||x.shield==null&&x.keys.includes('SHIELD')?'bubble':''} ${!x.silent&&x.keys.includes('TAUNT')?'guard':''} ${x.frozen?'frozen':''}" style="--rar:${color[t]}">
+ return `<div class="card ${style} t${t} ${extra} ${x.holo?'foil':''} ${x.g?'glitch':''} ${x.shield||x.shield==null&&x.keys.includes('SHIELD')?'bubble':''} ${!x.silent&&x.keys.includes('TAUNT')?'guard':''} ${x.frozen?'frozen':''}" style="--rar:${color[t]}">
  <div class="tag">${style==='small'?'':`<b>#${x.id.replace('_','-').toUpperCase()} · ${'★'.repeat(t)}</b><em>${x.holo?'✦ HOLO×2':F[c.faction]}</em>`}</div>
  <div class="photo"><img draggable="false" src="${art(x.id)}" alt="${title}">${style==='small'?'':`<b class="name">${title}</b>`}</div>
  ${big?`<div class="desc">${tag(x)?`<strong class="trait">✦ ${tag(x).name}</strong>`:''}${x.hatch?'孵化完成，獲得聖盾。':x.token&&!x.native?'戰鬥召喚的衍生物。':c.effect}</div>`:''}
