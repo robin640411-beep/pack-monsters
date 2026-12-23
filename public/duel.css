@@ -1,0 +1,60 @@
+.stage.fight{
+ position:relative;height:100vh;height:100dvh;min-height:545px;overflow:clip;justify-content:flex-start;
+ gap:clamp(5px,1.25dvh,13px);padding-inline:12px;
+ background:linear-gradient(170deg,#381157,transparent 42%,#10094488 65%,#180e45)
+}
+.fight .hud{flex:none}
+.fight .side1{--team:#ff6896}
+.fight .side0{--team:#5bf5ff}
+.teamline{display:flex;align-items:center;gap:9px;font-weight:900;color:var(--team);height:31px;flex:none}
+.teamline span,.finding{display:flex;align-items:center;justify-content:center;gap:4px;padding:4px 12px;color:var(--ink);background:var(--team);border:2px solid var(--ink);box-shadow:2px 2px var(--ink);transform:skew(-9deg);border-radius:5px;font-size:clamp(12px,3.5vw,16px);white-space:nowrap}
+.teamline small{margin-left:auto;color:#fffcf5;font-size:clamp(11px,3.1vw,14px);font-variant-numeric:tabular-nums}
+.roster{display:flex;gap:3px;transform:skew(-12deg);flex-shrink:0}
+.roster i{width:clamp(6px,2vw,10px);height:13px;background:#ffffff26;border-radius:2px}
+.roster .alive{background:var(--team);box-shadow:0 0 7px color-mix(in srgb,var(--team) 50%,transparent)}
+.mat{margin-inline:-12px;position:relative;isolation:isolate;display:flex;flex-direction:column;flex:1 1 0;padding:clamp(16px,4dvh,44px) 12px}
+.felt{position:absolute;inset:0;overflow:hidden;pointer-events:none;
+ background:radial-gradient(ellipse farthest-side at 50% 45%,#642ecb77,transparent),linear-gradient(#6e174d,#381964 35%,#20114d 52%,#2b1e76 70%,#123e68);
+ border-block:2px solid #0f0927;box-shadow:inset 0 2px #fc6897,inset 0 -2px #62efff,0 6px 12px #10042266}
+.felt:before,.felt:after{content:"";position:absolute;inset:0}
+.felt:before{background:radial-gradient(#10062659 1.1px,transparent 1.5px) 0 0/7px 7px;mask-image:linear-gradient(#000,transparent 55%,#000)}
+.felt:after{background:repeating-conic-gradient(from -4deg,#fff1 0 1deg,transparent 1deg 8deg,#ffffff0a 8deg 11deg,transparent 11deg 21deg);mask-image:radial-gradient(ellipse,transparent 22%,#000 96%)}
+.arenaLogo{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-6deg);width:min(34%,18dvh);aspect-ratio:1;border:3px solid #fff2;border-radius:50%;display:grid;place-items:center;box-shadow:0 0 0 6px #e2b2ff0f,0 0 0 9px #d2b2ff13;opacity:.87}
+.arenaLogo svg{width:60%;height:auto;opacity:.13;fill:#dbcaff;stroke:#d2bcff}
+.arenaLogo:before,.arenaLogo:after{content:"";position:absolute;width:300px;height:6px;border-block:2px solid #fff2;left:calc(100% + 12px);background:repeating-linear-gradient(-60deg,transparent 0 9px,#fff2 9px 13px)}
+.arenaLogo:after{left:auto;right:calc(100% + 12px)}
+.mat .space{flex:1 1 auto}
+.mat .side{flex:none}
+.mat .socket{position:relative;aspect-ratio:.71}
+.mat .socket:before{content:"";position:absolute;inset:0;background:#14082933;border:2px dashed #fffeff2c;border-radius:8px}
+.mat .unit,.mat .coming{position:absolute;left:0;top:0;z-index:1;will-change:transform;transform-origin:50% 50%}
+.mat .marked{z-index:3}
+.mat .coming{pointer-events:none;z-index:4}
+.mat .striking{z-index:5}
+.mat.climax .felt{filter:brightness(.6)}
+.mat.climax .unit:not(.marked,.striking){opacity:.57!important}
+.burstLayer{position:absolute;inset:0;width:100%;height:100%;z-index:8;pointer-events:none}
+.ticker{position:relative;flex:none;background:#130d32;border:2px solid var(--ink);border-radius:13px;box-shadow:inset 0 1px #ffffff32,2px 3px var(--ink);display:flex;flex-direction:column;justify-content:center;align-items:center;height:clamp(74px,10.6dvh,97px);padding:3px 6px 9px;gap:4px;overflow:hidden}
+.actionName{display:flex;align-items:center;gap:7px;justify-content:center;font-size:clamp(14px,4.3vw,21px);font-weight:900;line-height:1.25}
+.actionName b{font-size:.79em;background:var(--team);color:var(--ink);transform:skew(-8deg);padding:3px 7px;white-space:nowrap;border-radius:4px}
+.actionName.wide{font-size:clamp(12px,3.7vw,18px)}
+.detailLine{color:#ded5ff;max-width:100%;font-size:clamp(12px,3.55vw,16px);white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.meter{position:absolute;bottom:0;left:0;width:100%;height:5px;background:#ffffff22}
+.meter i{height:100%;display:block;background:#ffde39;box-shadow:0 0 7px #ffd034}
+.fight .ctrl{display:grid;grid-template-columns:1fr .74fr 1fr 1fr;gap:7px}
+.fight .ctrl button{padding:5px 0;font-size:clamp(13px,3.7vw,17px);line-height:1;min-width:0;font-weight:900}
+.fight .ctrl [data-act=pause]{background:var(--gold)}
+.fight .ctrl .fast,.frozenTime .ctrl [data-act=pause]{background:#66fcec}
+.fight .ctrl [data-act=skip]{background:#d7c9ff}
+.frozenTime *{animation-play-state:paused!important}
+.sending,.matchWait{position:relative;overflow:hidden}
+.sending .market,.sending .tray,.sending .actions{animation:sendAway .28s ease-in forwards;pointer-events:none}
+.sending .tray,.sending .actions{animation-name:sendBelow}
+@keyframes sendAway{to{transform:translateY(-75%);opacity:0}}
+@keyframes sendBelow{to{transform:translateY(55%);opacity:0}}
+.finding{position:absolute;top:30%;left:50%;transform:translateX(-50%) skew(-7deg);padding:10px 16px;--team:var(--gold);white-space:nowrap}
+.market.retire{position:absolute;left:12px;right:12px;top:10%;z-index:9;pointer-events:none}
+@media(max-height:680px){.stage.fight{gap:6px;padding-top:max(7px,env(safe-area-inset-top));padding-bottom:max(9px,env(safe-area-inset-bottom))}.mat{padding-block:15px}.teamline{height:28px}}
+@media(max-aspect-ratio:1/1) and (max-width:355px){.teamline{gap:5px}.teamline span{padding-inline:6px}}
+@media(min-aspect-ratio:3/4){.mat .side{width:min(100%,47dvh);min-width:245px;align-self:center}.mat{padding-block:14px}}
+@media(prefers-reduced-motion:reduce){.sending *,.fight *{transition:none!important;animation:none!important}.market.retire,.sending .market{visibility:hidden}}

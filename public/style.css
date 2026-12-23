@@ -148,8 +148,6 @@ nav{display:flex;justify-content:space-around;margin:clamp(20px,4.5dvh,50px) aut
 .actions .cta{flex:1;min-height:52px;font-size:21px}
 #bin{display:none;pointer-events:none}#bin.show{position:fixed;bottom:0;left:0;width:130px;height:85px;display:grid;place-items:center;background:#f33e61;z-index:14;border:3px solid var(--ink);border-radius:0 14px 0 0}
 .drag{position:fixed;width:75px;z-index:80;pointer-events:none;transform:translate(-50%,-70%) rotate(-6deg);filter:drop-shadow(4px 10px 5px #16032b88)}
-.fight{background:radial-gradient(ellipse,#47218f22,#10092599)}.fight .mid{min-height:17dvh;display:flex;gap:10px;align-items:center;justify-content:center;flex-direction:column;padding:8px 0}
-.mid b{font-size:19px;text-shadow:2px 2px #140731}.mid span{color:#ffe172;font-size:15px}
 progress{accent-color:#ffdf3c;width:100%;height:10px}.ctrl{gap:8px;flex-wrap:wrap}.ctrl button{flex:auto;padding:7px 9px;gap:4px}
 .victory svg{color:#ffde32;margin-bottom:15px}.victory h2{color:#ffec55;margin-bottom:10px;font-size:44px;transform:rotate(-5deg)}
 .result .line{justify-content:center;gap:3px}.record{display:grid;place-items:center;border-radius:4px;min-width:18px;font-size:13px;font-style:normal;background:#fff3;padding:2px}.r1{color:#91ffbc}.r-1{color:#ff8ba7}
@@ -194,9 +192,7 @@ table{border-collapse:collapse;width:100%;text-align:center;font-size:14px}td,th
 @media(max-width:759px){.fan{width:min(82%,43dvh,425px)}}
 .home{overflow:clip}.c2 img{object-position:32% center}.c0 img{object-position:66% center}
 .stage .detail .extra{color:white}
-.hit,.mute{position:absolute;z-index:8;top:15%;left:8%;background:white;color:#23143b;transform:rotate(-14deg);font-style:normal;font-size:13px}
-.hit{font:1000 30px Arial;color:#ffdf29;background:none;paint-order:stroke fill;-webkit-text-stroke:5px #11071e;animation:hit .27s ease both;pointer-events:none}
-@keyframes hit{0%{opacity:0;transform:scale(.1)}55%{opacity:1;transform:scale(1.15)}100%{opacity:1;transform:translateY(-18px)}}
+.mute{position:absolute;z-index:8;top:15%;left:8%;background:white;color:#23143b;transform:rotate(-14deg);font-style:normal;font-size:13px}
 #bin.show{left:max(0px,calc(50% - 270px))}
 .stash button{touch-action:none}
 .sheet>.cta{margin:12px 0 22px}.sheet>.settings{margin-bottom:20px}.inspector .ctrl{position:sticky;bottom:0;background:var(--cream);padding:6px 0;z-index:4}

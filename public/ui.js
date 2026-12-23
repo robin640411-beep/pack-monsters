@@ -1,7 +1,7 @@
 
 "use strict";
 const $=q=>document.querySelector(q),app=$('#app'),overlay=$('#overlay');
-let home=true,mode=0,dialog='',page=0,filter='',target='',timer,paused=false,inspected,held=0,ctx,toastTimer,opening=false,ghostReplay=false;
+let home=true,mode=0,dialog='',page=0,filter='',target='',paused=false,inspected,held=0,ctx,toastTimer,opening=false,ghostReplay=false;
 const modes=['標準錦標賽','輕排位天梯','每日挑戰','自訂沙盒'],modeIcon=['Trophy','Medal','CalendarDays','Dices'],color=['','#E2E8F0','#34D399','#3B82F6','#C026D3','#F59E0B'],badge=['Scissors','Dices','Ghost','Candy','Sparkles','Eye','Zap','Heart','Wallet','Gamepad2','Copy','ShoppingBag'],stIcon='Shield Zap Heart Ghost Target Shuffle Snowflake Crosshair Swords Minus HeartPulse HandHeart Swords VolumeX Copy Heart Zap Magnet Skull Timer Shuffle Moon Scissors ShieldCheck'.split(' ');
 const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'), art=id=>`art/${id}.webp`,ic=(name,size=21)=>`<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[name]||icons.Star}</svg>`,btn=(act,label,cl='',off=false)=>`<button data-act="${act}" class="${cl}" ${off?'disabled':''}>${label}</button>`,iconBtn=(act,name,desc)=>`<button class="ico" data-act="${act}" aria-label="${desc}">${ic(name,22)}</button>`;
 const coin=n=>`<span class="coin"><i>$</i>${n}</span>`,today=()=>new Date().toISOString().slice(0,10),rank=()=>['銅牌學徒','銀牌好手','黃金收藏師','鑽石大師','午夜傳奇'][Math.min(4,Math.floor(meta.rank/12))];
@@ -83,15 +83,7 @@ function shop(){
  <div class="actions">${iconBtn('book','BookOpen','卡冊')}${btn('night',ic('Swords',25)+'開戰！','cta')}</div>
  <div id="bin">${ic('Trash2')} 放開賣出</div></div>`
 }
-function fight(){
- let {frames,ghost}=s.fight,f=frames[s.frame],last=s.frame===frames.length-1;
- const line=d=>`<div class="board side">${f.B[d].map((x,i)=>x?`<button data-act="inspect:f${d}${i}" data-ref="f${d}${i}" data-u="${x.u}" class="unit">${face(x)}</button>`:'<div class="empty"></div>').join('')}</div>`;
- return `<div class="stage fight">${hud()}<div class="line"><h3>${ghost.name}</h3><small>第 ${s.day} 天 · ${s.fight.source||'歷史陣容'}</small></div>${line(1)}
- <div class="mid"><b>${f.title}</b><span>${f.log.slice(-3).join(' · ')}</span></div>${line(0)}
- <div class="line"><h3>${heroes[s.hero-1].name} · 我方</h3><small>戰況 ${s.frame+1}/${frames.length}</small></div>
- <progress value="${s.frame+1}" max="${frames.length}"></progress>
- <div class="ctrl">${btn('pause',ic(paused?'Play':'Pause')+(paused?'繼續':'暫停'))}${btn('speed',meta.speed+'×')}${btn('log',ic('ScrollText')+'紀錄')}${btn('skip',ic('SkipForward')+(last?'結算':'跳過'))}</div>${paused?'<p class="sub">已暫停　·　點怪物查看詳情</p>':''}</div>`
-}
+function fight(){return Duel.screen()}
 function result(){
  let win=s.fight.win;
  return `<div class="stage result">${hud()}<div class="victory">${ic(s.wins===s.goal?'Crown':win>0?'Trophy':win<0?'Heart':'Shield',60)}<h2>${s.over?s.wins===s.goal?'冠軍誕生！':s.honor?'賽季結束':'榮譽歸零':['戰敗','平手','勝利！'][win+1]}</h2><b>第 ${s.day} 夜　${['榮譽 −'+s.day,'榮譽不變','勝場 +1'][win+1]}</b></div>
@@ -105,36 +97,22 @@ function result(){
 
 
 function pop(title,body,kind=''){
- clearTimeout(timer);dialog=kind||'popup';overlay.innerHTML=`<div class="shade ${kind}"><section class="sheet"><div class="line"><h2>${title}</h2>${kind==='evolve'?'':iconBtn('close','X','關閉')}</div>${body}</section></div>`;
+ Duel.stopClock();dialog=kind||'popup';overlay.innerHTML=`<div class="shade ${kind}"><section class="sheet"><div class="line"><h2>${title}</h2>${kind==='evolve'?'':iconBtn('close','X','關閉')}</div>${body}</section></div>`;
 }
 function close(){dialog='';overlay.innerHTML='';if(!home&&s.phase==='battle')schedule()}
 function render(){
- clearTimeout(timer);save();document.body.className=home?'lobby':s.phase;document.body.style.setProperty('--mat',meta.mat||'#3826a0');
+ Duel.stopClock();save();document.body.className=home?'lobby':s.phase;document.body.style.setProperty('--mat',meta.mat||'#3826a0');
  app.innerHTML=home?front():s.phase==='heroes'?heroesScreen():s.phase==='shop'?shop():s.phase==='battle'?fight():s.phase==='result'?result():s.phase==='lesson'?lesson():packScreen();
  if(!home&&s.training&&s.phase==='shop'){app.querySelectorAll('button').forEach(b=>{if(!['night','settings','rules'].includes(b.dataset.act))b.disabled=true})}
  if(!home&&s.evo.length){
  let e=s.evo[0],x=all().find(y=>y.u===e.u);
  pop('三連！選擇跨族特技',`<div class="evolved">${face(x)}</div><h3>${C[x.id].name}　✦ HOLO ×2</h3>${e.opts.map(id=>btn('stamp:'+id,`<strong>${T[id].name}　·　${F[T[id].sourceFaction]}</strong>${T[id].effect}`,'choice')).join('')}`,'evolve')
  }
- if(!home&&s.phase==='battle')schedule()
+ if(!home&&s.phase==='battle')schedule();else Duel.reset()
 }
-function schedule(){
- clearTimeout(timer);if(paused||dialog||home||s.phase!=='battle')return;
- let frames=s.fight.frames,f=frames[s.frame],n=Math.min(...f.B.map(a=>a.filter(Boolean).length)),delay=n<=1?1050:s.frame>9?350:1050/meta.speed;
- if(s.frame<frames.length-1){
- let next=frames[s.frame+1],a=$(`[data-u="${next.from}"]`),b=$(`[data-u="${next.to}"]`);
- if(a&&b){
- let r=a.getBoundingClientRect(),t=b.getBoundingClientRect(),move=`translate(${t.left-r.left}px,${(t.top-r.top)*.82}px)`;
- for(let [uid,val] of Object.entries(next.damage||{})){
- let el=$('[data-u="'+uid+'"]');if(!el)continue;let txt=document.createElement('strong');txt.className='hit';txt.textContent='−'+val;txt.style.animationDelay=Math.round(delay*.61)+'ms';el.append(txt)
- }
- a.style.zIndex=5;a.animate([{transform:'none',offset:0},{transform:'scale(1.12)',offset:.4},{transform:move+' scale(1.09)',offset:.74},{transform:'none'}],delay);
- b.animate([{filter:'none',offset:.68},{filter:'brightness(3)',transform:'rotate(8deg)',offset:.78},{filter:'none'}],delay)
- }}
- timer=setTimeout(()=>{if(++s.frame>=frames.length){s.frame=frames.length-1;ghostReplay=false;finish();beep(450,.27,s.fight.win>0?1060:180)}else beep(160,.12,45,'triangle');render()},delay)
-}
+function schedule(){Duel.sync()}
 function ref(r){
- let i=+r.slice(1);switch(r[0]){case 'b':return s.board[i];case 'h':return s.hand[i];case 's':return s.stash[i];case 'p':return s.pack.cards[i];case 'f':return s.fight.frames[s.frame].B[+r[1]][+r[2]]}
+ let i=+r.slice(1);switch(r[0]){case 'b':return s.board[i];case 'h':return s.hand[i];case 's':return s.stash[i];case 'p':return s.pack.cards[i];case 'f':return Duel.inspectCard(s.fight.frames[s.frame].B[+r[1]][+r[2]])}
 }
 function details(x){
  let c=C[x.id],b=meta.book[x.id],baseA=x.holo?c.holoBaseAtk:c.atk,baseH=x.holo?c.holoBaseHp:c.hp;
@@ -144,7 +122,7 @@ function details(x){
 }
 function inspect(r,readOnly=false){
  let x=ref(r);if(!x){if(r[0]==='b')toast('可從手牌拖曳上場');return}
- if(s.phase==='battle'){paused=true;document.getAnimations().filter(a=>a.effect?.target?.classList.contains('unit')).forEach(a=>a.pause())}
+ if(s.phase==='battle'){paused=true;Duel.sync()}
  inspected=r;
  let i=+r.slice(1),hand=r[0]==='h',body='',actions='',shop=s.phase==='shop'&&!readOnly;
  if(typeof x==='string'){
@@ -267,12 +245,13 @@ function applyBuy(i){
 }
 function action(str){
  let [a,r]=str.split(':'),i=+r,config=dialog==='config';beep();
- if(a==='close'){if(dialog==='evolve')return;close();if(!home&&s.phase==='battle')render();return}
+ if(a==='close'){if(dialog==='evolve')return;close();return}
+ if(!home&&s.phase==='battle'&&a==='pause'){paused=!paused;Duel.sync();return}
  if(a==='sound'||a==='speed'||a==='fast'){
  if(a==='sound')meta.sound=!meta.sound;
  else if(a==='speed')meta.speed=meta.speed>=3?1:meta.speed+1;
  else meta.fast=!meta.fast;
- render();if(config)settings();return
+ if(!home&&s.phase==='battle'){save();Duel.sync()}else render();if(config)settings();return
  }
  if(a==='exchange')return exchangeDialog();
  if(a==='copyCode'){let el=$('#myCode');el.select();if(navigator.clipboard?.writeText)navigator.clipboard.writeText(el.value).then(()=>toast('已複製陣容碼')).catch(()=>toast('長按文字複製代碼'));else toast('長按文字複製代碼');return}
@@ -330,12 +309,12 @@ function action(str){
  case 'peel':getSticker(ref(inspected).st.splice(i,1)[0]);s.gold--;s.used=true;break;
  case 'replace':{let [from,to]=inspected;paste(ref(to),ref(from),i);s.stash.splice(+from.slice(1),1)}break;
  case 'cancel':target='';break;
- case 'night':if(!team().length)return pop('尚未派出怪物',`<p>可先買包，或從手牌選一張怪物上場。空隊出戰會扣除 ${s.day} 點榮譽。</p>${btn('empty','跳過本日並認輸','red')}`);return multiplayer();
+ case 'night':if(!team().length)return pop('尚未派出怪物',`<p>可先買包，或從手牌選一張怪物上場。空隊出戰會扣除 ${s.day} 點榮譽。</p>${btn('empty','跳過本日並認輸','red')}`);Duel.remember();return multiplayer();
  case 'empty':target='';paused=false;night();finish();break;
- case 'pause':paused=!paused;break;
+
  case 'skip':s.frame=s.fight.frames.length-1;ghostReplay=false;finish();break;
  case 'replay':s.phase='battle';s.frame=0;s.replay=true;ghostReplay=true;paused=false;break;
- case 'log':return pop('戰鬥紀錄',s.fight.frames.slice(0,s.phase==='battle'?s.frame+1:undefined).map((f,j)=>`<p><b>${j+1}　${f.title}</b><br>${f.log.join(' · ')}</p>`).join(''));
+ case 'log':return pop('戰鬥紀錄',s.fight.frames.slice(0,s.phase==='battle'?Duel.logEnd():undefined).map((f,j)=>`<p><b>${j+1}　${f.title}</b><br>${f.log.join(' · ')}</p>`).join(''));
  case 'poster':return poster();
  case 'next':if(s.training){s.phase='lesson';give(card('goo_01'));give(card('goo_01'));getSticker('stk_08')}else tomorrow();break;
  case 'lesson':{let x=team()[0];if(x.id!=='goo_01'){remove(x);give(card('goo_01'),true)}paste(team()[0],s.stash.pop());merge()}break;
@@ -361,8 +340,9 @@ let point,hold,drag,swipe;
 document.addEventListener('pointerdown',e=>{
  let b=e.target.closest('[data-ref]');
  if(dialog==='book')swipe=e.clientX;
- if(!b||dialog||home||opening||s.training&&s.phase==='shop')return;
+ if(!b||dialog||home||matching||opening||s.training&&s.phase==='shop')return;
  point={x:e.clientX,y:e.clientY,b,r:b.dataset.ref};let r=point.r;
+ if(s.phase==='battle')Duel.touch(true);
  if(ref(r))hold=setTimeout(()=>{if(!point||drag)return;held=performance.now()+450;point=null;inspect(r)},185)
 });
 document.addEventListener('pointermove',e=>{
@@ -376,7 +356,7 @@ document.addEventListener('pointermove',e=>{
  if(drag){e.preventDefault();drag.style.left=e.clientX+'px';drag.style.top=e.clientY+'px'}
 },{passive:false});
 function release(e){
- clearTimeout(hold);
+ clearTimeout(hold);Duel.touch(false);
  if(swipe!=null&&dialog==='book'&&Math.abs(e.clientX-swipe)>65){page+=e.clientX<swipe?1:-1;book();held=performance.now()+300}swipe=null;
  if(drag){let r=point.r;let bin=$('#bin').getBoundingClientRect();drag.remove();drag=null;held=performance.now()+320;$('#bin').classList.remove('show');if(e.type==='pointerup'){
  let el=document.elementFromPoint(e.clientX,e.clientY),to=el?.closest('[data-ref]')?.dataset.ref;

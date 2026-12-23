@@ -48,7 +48,7 @@ async function multiplayer(){
   s.awaiting={run:s.runKey,snapshot:snapshot(),previous:s.previousPlayer||''};
   save()
  }
- app.innerHTML=`<div class="stage matchWait"><div>${ic('Swords',48)}<h2>第 ${s.day} 夜</h2><p>正在抽取同日對手</p></div><div class="board">${s.board.map(x=>face(x)).join('')}</div></div>`;
+ Duel.waiting();
  let ghost,source,stats=null;
  try{
   const r=await api('match',s.awaiting);

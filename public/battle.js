@@ -9,11 +9,14 @@ function battle(ghost,simulating=false){
  function gift(x,y){if(!x.d){give(y);say('獲得 '+(y.name||S[y]?.name||'獎勵'))}}
  function init(x,d,pos){x.d=d;x.pos=pos;x.max=x.h;x.shield=!!hasKey(x,'SHIELD');x.q=x.q||0;x.actions=0;return x}
  B.forEach((a,d)=>{while(a.length<5)a.push(null);a.forEach((x,i)=>x&&init(x,d,i))});
- function snap(title,from,to){if(simulating){messages.length=0;return}frames.push({title,log:messages.splice(0),from:from?.u,to:to?.u,B:clone(B),damage});damage={}}
+ // Playback hints never consume randomness or change the simulation.
+ let fx=[];
+ function cue(kind,x,y,value){if(!simulating&&fx.length<96)fx.push([kind,x?.u,y?.u,value])}
+ function snap(title,from,to){if(simulating){messages.length=0;return}frames.push({title,log:messages.splice(0),from:from?.u,to:to?.u,B:clone(B),damage,fx});damage={};fx=[]}
  function spawn(x,id,a,h,keys=[],labels='分身',attrs={}){
  let d=x.d,i=B[d][x.pos]?B[d].indexOf(null):x.pos;if(i<0||ops++>850)return;
  let y=init({id,u:uid++,keys:[...keys],a:Math.max(0,a),h:Math.max(1,h),st:[],label:labels,token:true,...attrs},d,i);
- B[d][i]=y;say('召喚 '+labels);
+ B[d][i]=y;cue("spawn",x,y,labels);say('召喚 '+labels);
  for(let z of friends(x)){
  if(pow(z)==='goo_09')buff(y,2);
  if(pow(z)==='goo_13'&&id.startsWith('goo'))buff(y,1);
@@ -29,13 +32,14 @@ function battle(ghost,simulating=false){
  if(y.trait==='ht_dic_2'&&charge(y,3)){many(friends(x),3);if(test(y,.5))gift(y,mini())}
  }}
  function dice(x,n=6){
- let l=luckOf(x),v=Math.max(...range(Math.min(4,1+(l>>1)+Number(l%2&&random()<.5))).map(()=>1+Math.floor(random()*n)));
+ let l=luckOf(x),rolls=range(Math.min(4,1+(l>>1)+Number(l%2&&random()<.5))).map(()=>1+Math.floor(random()*n)),v=Math.max(...rolls);
+ cue("dice",x,x,rolls);
  say(name(x)+' 擲出 '+v);trigger(x);
  if(v===n)for(let y of friends(x))if(pow(y)==='dic_11')many(friends(x).filter(z=>race(z,'dicefolk')),2);
  return v
  }
  function breakShield(y){
- y.shield=false;say(name(y)+' 破盾');
+ y.shield=false;cue("break",y,y);say(name(y)+' 破盾');
  if(y.trait==='ht_clk_1'&&!y.refill){y.refill=true;bolt(y,6);shield(y)}
  for(let z of friends(y)){
  if(pow(z)==='clk_14'&&charge(z,2))shield(pick(friends(y).filter(v=>!v.shield)));
@@ -62,14 +66,15 @@ function battle(ghost,simulating=false){
  function loss(x,y,n,exec=false){
  if(!y||y.h<=0||n<=0)return;
  damage[y.u]=(damage[y.u]||0)+n;y.h-=n;
- if(y.h<=0&&st(y,16)&&!y.saved&&!exec){y.h=1;y.saved=true;say('不死護符鎖血')}
- if(y.h>0&&y.h*2<y.max&&st(y,20)&&!y.rewind){y.h=y.max;y.rewind=true;say('時光回溯')}
+ if(y.h<=0&&st(y,16)&&!y.saved&&!exec){y.h=1;y.saved=true;cue("save",y,y);say('不死護符鎖血')}
+ if(y.h>0&&y.h*2<y.max&&st(y,20)&&!y.rewind){y.h=y.max;y.rewind=true;cue("rewind",y,y);say('時光回溯')}
  if(y.h<=0)y.killer=x.u;
  jobs.push(()=>hurt(y,x))
  }
  function hit(x,y,n,physical=false,primary=false){
  if(!y||y.h<=0||n<=0||++ops>850)return;
- if(!physical&&st(y,15)&&!y.mirror&&x.d!==y.d){y.mirror=true;bolt(y,n,x);say('魔鏡反射');return}
+ if(!physical)cue("shot",x,y,faction(x));
+ if(!physical&&st(y,15)&&!y.mirror&&x.d!==y.d){y.mirror=true;cue("reflect",y,y);bolt(y,n,x);say('魔鏡反射');return}
  if(y.shield&&!st(x,9)){breakShield(y);return}
  let exec=physical&&st(x,23)&&y.h<y.max*.4;
  n=(exec?2*n:n)+(y.mark?2:0);
@@ -80,15 +85,17 @@ function battle(ghost,simulating=false){
  if(!n)return;
  let excess=n-y.h;
  if(st(x,5))y.mark=true;
+ if(physical&&st(x,19))cue("venom",x,y);
+ if(exec)cue("execute",x,y);
  loss(x,y,physical&&st(x,19)?Math.max(n,y.h):n,exec);
  if(physical){
- if(st(x,14)){y.silent=true;y.shield=false}
- if(st(x,7)&&!x.frost){x.frost=true;y.frozen=true}
- if(st(x,13)&&primary)near(y).forEach(z=>jobs.push(()=>hit(x,z,Math.floor(x.a/2),true)));
- if(st(x,3))heal(x,3);
+ if(st(x,14)){cue("silence",x,y);y.silent=true;y.shield=false}
+ if(st(x,7)&&!x.frost){x.frost=true;y.frozen=true;cue("ice",x,y)}
+ if(st(x,13)&&primary)near(y).forEach(z=>{cue("sweep",y,z);jobs.push(()=>hit(x,z,Math.floor(x.a/2),true))});
+ if(st(x,3)){let hp=x.h;heal(x,3);if(x.h>hp)cue("leech",y,x,x.h-hp)}
  if(st(y,2))bolt(y,2*st(y,2),x);
  if(excess>0&&hasKey(x,'OVERKILL')&&pow(y)!=='neu_19'){
- bolt(x,excess);say('踐踏 '+excess);
+ cue("stomp",x,y,excess);bolt(x,excess);say('踐踏 '+excess);
  if(pow(x)==='din_06')many([x],2);
  if(pow(x)==='drg_11'&&race(ally(x,1),'dragon'))many([ally(x,1)],3);
  for(let z of friends(x))if(pow(z)==='din_14'&&(z.tramples||0)<3){z.tramples=(z.tramples||0)+1;perm(x,1)}
@@ -155,7 +162,7 @@ function battle(ghost,simulating=false){
  let fallen=B.flat().filter(x=>x&&x.h<=0);if(!fallen.length)break;
  for(let x of fallen){B[x.d][x.pos]=null;dead[x.d].push(x)}
  for(let x of fallen){
- let a=friends(x),d=x.d; say(name(x)+' 退場');
+ let a=friends(x),d=x.d;cue('death',x,x);say(name(x)+' 退場');
  let k=[...foes(x),...dead[1-d]].find(y=>y.u===x.killer);
  if(k){if(!k.d)s.kills++;slay(k);if(friends(k).some(y=>pow(y)==='arc_17'))slay(k)}
  for(let y of a){
@@ -163,7 +170,7 @@ function battle(ghost,simulating=false){
  if(pow(y)==='goo_17'&&(y.absorb||0)<3){y.absorb=(y.absorb||0)+1;perm(y,Math.min(5,Math.ceil(C[x.id].atk*.2)),Math.min(5,Math.ceil(C[x.id].hp*.2)))}
  }
  if(x.g===4)prize(x,2);
- if(!x.back&&(x.trait==='ht_arc_2'||x.revive)){let f=x.trait==='ht_arc_2'?1:.5;B[d][x.pos]={...x,h:Math.ceil(x.max*f),a:Math.ceil(x.a*f),back:true,killer:null};say('1-UP 續關')}
+ if(!x.back&&(x.trait==='ht_arc_2'||x.revive)){let f=x.trait==='ht_arc_2'?1:.5;B[d][x.pos]={...x,h:Math.ceil(x.max*f),a:Math.ceil(x.a*f),back:true,killer:null};cue('revive',x,x);say('1-UP 續關')}
  let first=sides[d]===3&&dead[d][0]===x,hasDR=x.split||hasKey(x,'DEATHRATTLE')||hasKey(x,'SPLIT')||x.trait==='ht_spi_1'||pow(x)==='goo_16';
  if(first&&!hasDR)spawn(x,'spi_01',2,2,[],'卡套幽靈');
  if(hasDR){let times=1+Number(first)+Number(mod(4))+sum(a,v=>Number(pow(v)==='spi_09')+Number(v.trait==='ht_spi_1'));while(times-->0)death(x)}
@@ -178,7 +185,7 @@ function battle(ghost,simulating=false){
  if(x.g===5){buff(x,4);if(b.length)spawn(b[0],x.id,2,2,[],'錯印分身')}if(x.g===6)buff(x,5);
  if(st(x,6))exchange(b[0],b.at(-1));
  if(st(x,21)&&e)[x.a,e.a]=[e.a,x.a];
- if(st(x,22)&&b.length){let y=best(b,v=>v.a);B[y.d][y.pos]=null;out[y.d].push(y);say('放逐 '+name(y))}
+ if(st(x,22)&&b.length){let y=best(b,v=>v.a);B[y.d][y.pos]=null;out[y.d].push(y);cue('banish',x,y);say('放逐 '+name(y))}
  if(x.trait==='ht_clk_2')near(x).forEach(y=>y.st.push(...x.st));
  if(x.trait==='ht_spi_2'&&high){if(high.st.length)x.st.push(high.st.pop());buff(x,high.a>>1,0)}
  if(x.trait==='ht_drg_1')bolt(x,Math.min(18,opened));
@@ -247,7 +254,8 @@ function battle(ghost,simulating=false){
  if(st(x,10))y.a=Math.max(1,y.a>>1);
  settle();if(x.h<=0||y.h<=0)return;
  let n=x.stun?0:power(x)*mult,m=power(y);x.stun=false;
- if(st(y,4)&&test(y,.25)){say(name(y)+' 閃避');return}
+ if(st(y,4)&&test(y,.25)){cue('dodge',x,y);say(name(y)+' 閃避');return}
+ cue('impact',x,y,mult);
  hit(x,y,n,true,true);hit(y,x,m,true);
  if(st(y,17))x.stun=true;
  if(x.g===1)loss(x,x,2);
@@ -271,7 +279,7 @@ function battle(ghost,simulating=false){
  }
  if(x)for(let j=0;j<(hasKey(x,'SWIFT')?2:1)&&strikes<80&&x.h>0&&foes(x).length;j++){
  let b=foes(x),taunts=b.filter(z=>hasKey(z,'TAUNT')),y=st(x,8)?b.at(-1):pick(taunts.length?taunts:b);
- strikes++;attack(x,y);snap((j?'連擊！':'')+name(x)+' 撞擊 '+name(y),x,y)
+ strikes++;if(j)cue('combo',x,y);if(st(x,8))cue('snipe',x,y);attack(x,y);snap((j?'連擊！':'')+name(x)+' 撞擊 '+name(y),x,y)
  }
  turn=1-turn
  }
