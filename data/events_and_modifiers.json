@@ -1,0 +1,285 @@
+{
+  "schemaVersion": "5.0.0",
+  "note": "v5.0 小丑牌式限時商店 × 三區自動增量肉鴿版：定義 3 章 9 關（1m / 3m / 7m）目標分數與打工錢基準、12 種大型 Boss 店考驗（Boss Blinds）及 10 種正面／挑戰店鋪法則。",
+  "stages": [
+    {
+      "stageId": "1-1",
+      "ante": 1,
+      "shopSize": "small",
+      "name": "巷弄轉角小卡攤",
+      "durationSec": 60,
+      "targetScore": 300,
+      "avgScorePerSec": 5.0,
+      "baseWage": 4,
+      "maxTimeBonus": 4,
+      "slotsPerZone": 2,
+      "totalBoardSlots": 6,
+      "hasBossBlind": false,
+      "packSizesUnlocked": ["small", "sticker"],
+      "tierOdds": { "1": 1.00, "2": 0.00, "3": 0.00, "4": 0.00, "5": 0.00 },
+      "stickerTierOdds": { "1": 1.00, "2": 0.00, "3": 0.00, "4": 0.00 }
+    },
+    {
+      "stageId": "1-2",
+      "ante": 1,
+      "shopSize": "medium",
+      "name": "下課柑仔卡牌屋",
+      "durationSec": 180,
+      "targetScore": 2000,
+      "avgScorePerSec": 11.1,
+      "baseWage": 5,
+      "maxTimeBonus": 4,
+      "slotsPerZone": 2,
+      "totalBoardSlots": 6,
+      "hasBossBlind": false,
+      "packSizesUnlocked": ["small", "medium", "sticker"],
+      "tierOdds": { "1": 0.65, "2": 0.35, "3": 0.00, "4": 0.00, "5": 0.00 },
+      "stickerTierOdds": { "1": 0.70, "2": 0.30, "3": 0.00, "4": 0.00 }
+    },
+    {
+      "stageId": "1-3",
+      "ante": 1,
+      "shopSize": "large_boss",
+      "name": "老街週末旗艦店",
+      "durationSec": 420,
+      "targetScore": 15000,
+      "avgScorePerSec": 35.7,
+      "baseWage": 7,
+      "maxTimeBonus": 4,
+      "slotsPerZone": 2,
+      "totalBoardSlots": 6,
+      "hasBossBlind": true,
+      "packSizesUnlocked": ["small", "medium", "sticker"],
+      "tierOdds": { "1": 0.50, "2": 0.50, "3": 0.00, "4": 0.00, "5": 0.00 },
+      "stickerTierOdds": { "1": 0.50, "2": 0.50, "3": 0.00, "4": 0.00 }
+    },
+    {
+      "stageId": "2-1",
+      "ante": 2,
+      "shopSize": "small",
+      "name": "地下街快閃卡櫃",
+      "durationSec": 60,
+      "targetScore": 12000,
+      "avgScorePerSec": 200.0,
+      "baseWage": 4,
+      "maxTimeBonus": 4,
+      "slotsPerZone": 3,
+      "totalBoardSlots": 9,
+      "hasBossBlind": false,
+      "packSizesUnlocked": ["small", "medium", "large", "sticker"],
+      "tierOdds": { "1": 0.32, "2": 0.43, "3": 0.25, "4": 0.00, "5": 0.00 },
+      "stickerTierOdds": { "1": 0.35, "2": 0.45, "3": 0.20, "4": 0.00 }
+    },
+    {
+      "stageId": "2-2",
+      "ante": 2,
+      "shopSize": "medium",
+      "name": "電玩商場潮玩館",
+      "durationSec": 180,
+      "targetScore": 90000,
+      "avgScorePerSec": 500.0,
+      "baseWage": 5,
+      "maxTimeBonus": 4,
+      "slotsPerZone": 3,
+      "totalBoardSlots": 9,
+      "hasBossBlind": false,
+      "packSizesUnlocked": ["small", "medium", "large", "sticker"],
+      "tierOdds": { "1": 0.24, "2": 0.36, "3": 0.40, "4": 0.00, "5": 0.00 },
+      "stickerTierOdds": { "1": 0.25, "2": 0.40, "3": 0.35, "4": 0.00 }
+    },
+    {
+      "stageId": "2-3",
+      "ante": 2,
+      "shopSize": "large_boss",
+      "name": "百貨中庭展售會",
+      "durationSec": 420,
+      "targetScore": 1000000,
+      "avgScorePerSec": 2381.0,
+      "baseWage": 7,
+      "maxTimeBonus": 4,
+      "slotsPerZone": 3,
+      "totalBoardSlots": 9,
+      "hasBossBlind": true,
+      "packSizesUnlocked": ["small", "medium", "large", "sticker"],
+      "tierOdds": { "1": 0.18, "2": 0.27, "3": 0.35, "4": 0.20, "5": 0.00 },
+      "stickerTierOdds": { "1": 0.20, "2": 0.35, "3": 0.35, "4": 0.10 }
+    },
+    {
+      "stageId": "3-1",
+      "ante": 3,
+      "shopSize": "small",
+      "name": "午夜VIP精品櫥窗",
+      "durationSec": 60,
+      "targetScore": 600000,
+      "avgScorePerSec": 10000.0,
+      "baseWage": 4,
+      "maxTimeBonus": 4,
+      "slotsPerZone": 3,
+      "totalBoardSlots": 9,
+      "hasBossBlind": false,
+      "packSizesUnlocked": ["small", "medium", "large", "sticker"],
+      "tierOdds": { "1": 0.12, "2": 0.18, "3": 0.28, "4": 0.30, "5": 0.12 },
+      "stickerTierOdds": { "1": 0.15, "2": 0.25, "3": 0.35, "4": 0.25 }
+    },
+    {
+      "stageId": "3-2",
+      "ante": 3,
+      "shopSize": "medium",
+      "name": "霓虹大道拍賣行",
+      "durationSec": 180,
+      "targetScore": 6000000,
+      "avgScorePerSec": 33333.3,
+      "baseWage": 5,
+      "maxTimeBonus": 4,
+      "slotsPerZone": 3,
+      "totalBoardSlots": 9,
+      "hasBossBlind": false,
+      "packSizesUnlocked": ["small", "medium", "large", "sticker"],
+      "tierOdds": { "1": 0.10, "2": 0.15, "3": 0.25, "4": 0.30, "5": 0.20 },
+      "stickerTierOdds": { "1": 0.15, "2": 0.25, "3": 0.35, "4": 0.25 }
+    },
+    {
+      "stageId": "3-3",
+      "ante": 3,
+      "shopSize": "large_boss",
+      "name": "奇蹟卡屋午夜總本店",
+      "durationSec": 420,
+      "targetScore": 100000000,
+      "avgScorePerSec": 238095.2,
+      "baseWage": 10,
+      "maxTimeBonus": 5,
+      "slotsPerZone": 3,
+      "totalBoardSlots": 9,
+      "hasBossBlind": true,
+      "packSizesUnlocked": ["small", "medium", "large", "sticker"],
+      "tierOdds": { "1": 0.10, "2": 0.12, "3": 0.23, "4": 0.30, "5": 0.25 },
+      "stickerTierOdds": { "1": 0.10, "2": 0.20, "3": 0.35, "4": 0.35 }
+    }
+  ],
+  "bossShopBlinds": [
+    {
+      "id": "boss_01",
+      "minAnte": 1,
+      "name": "限流節電夜",
+      "effect": "後台動力區的冷卻推進效率減半（由推進 30% 降至 15%），考驗櫥窗與舞台自帶節奏。"
+    },
+    {
+      "id": "boss_02",
+      "minAnte": 1,
+      "name": "挑剔收藏家",
+      "effect": "未三連進化的 1★ 普通怪基礎產能減半（已三連 ✨ 閃卡與 2★ 以上不受影響）。"
+    },
+    {
+      "id": "boss_03",
+      "minAnte": 1,
+      "name": "櫥窗維修封鎖",
+      "effect": "櫥窗展示區最右側工位冷卻時間延長 +50%，鼓勵將主力輸出集中於左／中工位。"
+    },
+    {
+      "id": "boss_04",
+      "minAnte": 1,
+      "name": "禁糖衛生稽查",
+      "effect": "營業期間店內自動產出的「臨時營業軟糖」增益減半（店外餵食的永久零食成長不受影響）。"
+    },
+    {
+      "id": "boss_05",
+      "minAnte": 2,
+      "name": "單核聚光燈",
+      "effect": "櫥窗展示區僅「最左側 1 號位」能直接結算基礎分，但該工位的冷卻速度加快 30%！"
+    },
+    {
+      "id": "boss_06",
+      "minAnte": 2,
+      "name": "反加法干擾波",
+      "effect": "霓虹舞台區累積的加法倍率（+Mult）總和減半，迫使玩家啟動 ×Mult 獨立乘區或超高基礎產能。"
+    },
+    {
+      "id": "boss_07",
+      "minAnte": 2,
+      "name": "過熱保護限速閥",
+      "effect": "全場所有怪獸的單次冷卻時間最低鎖定為 1.2 秒（克制無腦極速刮痧，獎勵單跳高爆發）。"
+    },
+    {
+      "id": "boss_08",
+      "minAnte": 2,
+      "name": "跨族混搭展規",
+      "effect": "同一橫排區域內若有 2 隻以上相同種族怪獸，該區冷卻時間 +35%（鼓勵三區跨族混血配置）。"
+    },
+    {
+      "id": "boss_09",
+      "minAnte": 3,
+      "name": "午夜通膨狂潮",
+      "effect": "本店目標分數提高至 1.5 億分（×1.5），但開場免費賦予全局 ×1.25 啟動獨立乘區。"
+    },
+    {
+      "id": "boss_10",
+      "minAnte": 3,
+      "name": "首槽貼紙消磁場",
+      "effect": "每隻怪獸身上的「第 1 格貼紙」在本場暫時消磁失效（第 2、3 格貼紙與原生／閃卡特技照常生效）。"
+    },
+    {
+      "id": "boss_11",
+      "minAnte": 3,
+      "name": "逆向霓虹舞台",
+      "effect": "霓虹舞台區改為「由右至左」反向依序結算倍率（店外排陣需記得把 ×Mult 收尾怪調到最左側！）。"
+    },
+    {
+      "id": "boss_12",
+      "minAnte": 3,
+      "name": "總店長終極考核",
+      "effect": "營業前 120 秒全局倍率上限封頂於 ×30；滿 120 秒後解除一切限制且全場冷卻加速 25%！"
+    }
+  ],
+  "runModifiers": [
+    {
+      "id": "mod_01",
+      "name": "狂熱撕包日",
+      "effect": "補給站所有卡包售價 -1 金（最低 2 金）。"
+    },
+    {
+      "id": "mod_02",
+      "name": "雷射貼紙派對",
+      "effect": "所有怪獸貼紙槽上限 +1 格（普通 3 格、✨ 閃卡 4 格）。"
+    },
+    {
+      "id": "mod_03",
+      "name": "歐皇降臨日",
+      "effect": "開局全場自帶幸運 +2，且預裝改裝卡與異變錯印卡出現機率翻倍。"
+    },
+    {
+      "id": "mod_04",
+      "name": "雙倍謝幕夜",
+      "effect": "全場所有「燃盡謝幕」與「分身連跳」效果額外觸發 1 次。"
+    },
+    {
+      "id": "mod_05",
+      "name": "故障錯印季",
+      "effect": "異變錯印卡出現率提升至 20%，且異變負面代價減半。"
+    },
+    {
+      "id": "mod_06",
+      "name": "全息速成班",
+      "effect": "開局贈送 1 張「奇蹟全息進化券」進手牌（可隨時將 1★～3★ 怪直接進化為 ✨ 閃卡並三選一跨族特技）。"
+    },
+    {
+      "id": "mod_07",
+      "name": "高薪高物價日",
+      "effect": "每間店基本底薪統一 +3 金，但所有卡包售價統一 +1 金。"
+    },
+    {
+      "id": "mod_08",
+      "name": "全息盲盒日",
+      "effect": "每關店外整備開始時，免費贈送 1 包當關星級的「迷你體驗包（2 選 1）」。"
+    },
+    {
+      "id": "mod_09",
+      "name": "跨族大熔爐",
+      "effect": "營業開始時，三區所有怪獸自動視為同時具備全 8 大種族標籤（注意避開排他 Boss 店規！）。"
+    },
+    {
+      "id": "mod_10",
+      "name": "極速快閃巡迴",
+      "effect": "所有商店營業時限縮短 35%（39s / 117s / 273s），但全場怪獸基礎冷卻同步加快 40%！"
+    }
+  ]
+}

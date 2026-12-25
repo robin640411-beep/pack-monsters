@@ -1,196 +1,1874 @@
-"use strict";
-const byId=a=>Object.fromEntries(a.map(x=>[x.id,x])),C=byId(cards),T=byId(traits),S=byId(stickers);
-const F={goo:'扭蛋軟泥',clockwork:'發條玩具',dicefolk:'桌遊骰靈',spirit:'舊卡怪談',dragon:'幻彩龍裔',sweet:'零食糖怪',dino:'盒玩恐龍',arcade:'像素街機',neutral:'中立萬用'}, races=Object.keys(F).slice(0,8);
-const odds=[[100],[65,35],[50,50],[35,45,20],[30,40,30],[25,35,40],[20,30,35,15],[18,24,33,25],[15,20,30,35],[12,18,28,30,12],[10,15,25,30,20],[10,12,23,30,25]];
-const G=['','錯印倍增｜開場攻血加倍，每次主動撞擊後自損 2 血','玻璃雷射｜開場攻擊 ×3，生命變成 1','亂碼瞬移｜開場隨機換位並獲得 +2/+2','碎裂提款機｜死亡 +2 金，開場生命減半','買一送敵｜開場 +4/+4，送敵方一隻 2/2 分身','透支未來｜開場 +5/+5，明日少領 1 金'];
-const clone=x=>JSON.parse(JSON.stringify(x)), range=n=>Array.from({length:n},(_,i)=>i), sum=(a,f)=>a.reduce((s,x)=>s+f(x),0);
-const hash=str=>Array.from(String(str)).reduce((a,c)=>Math.imul(a^c.charCodeAt(0),16777619)>>>0,2166136261);
-let s=null,meta={book:{},history:[],sound:true,speed:2,rank:0,awards:{},mat:'',fast:false};
-function random(){s.rng=(Math.imul(1664525,s.rng)+1013904223)>>>0;return s.rng/4294967296}
-const pick=a=>a[Math.floor(random()*a.length)],sample=(a,n)=>{a=a.slice();return range(Math.min(n,a.length)).map(()=>a.splice(Math.floor(random()*a.length),1)[0])};
-const mod=n=>s.mods.includes(n), team=()=>s.board.filter(Boolean),all=()=>[...team(),...s.hand.filter(x=>x.id)],has=id=>team().some(x=>x.id===id);
-const maxHand=()=>s.hero===9?11:10, slots=x=>2+Number(!!x.holo)+Number(mod(2)), tag=x=>T[x.trait], tier=x=>C[x.id]?.tier||1, faction=x=>C[x.id]?.faction;
-const is=(x,f)=>!!x&&(faction(x)===f||['neu_07','neu_26'].includes(x.id)), special=x=>x.holo||x.g||x.pre;
-const buff=(x,a,b=a)=>{if(x){x.a+=a;x.h+=b;if(x.max!=null)x.max+=b}};
-function addKey(x,k){if(x&&!x.keys.includes(k))x.keys.push(k)}
-const rollKey=()=>pick(['TAUNT','SHIELD','SWIFT']);
-function card(id){let c=C[id];return {id,u:++s.uid,a:c.atk,h:c.hp,st:[],keys:[...c.keywords],bounty:0}}
-const snack=(a,h,name='彩虹軟糖',extra='')=>({kind:'snack',name,a,h,extra}),mini=()=>({kind:'pack',k:1,m:2,n:2,name:'迷你體驗包'}),ticket=(limit=5)=>({kind:'ticket',limit,name:'全息進化券'});
-function note(t){s.notes.unshift(t);s.notes.length=Math.min(45,s.notes.length)}
-function earn(n){s.gold+=n;if(s.gold>=30&&s.hero===9&&!s.ultimate){s.prize=true;s.ultimate=true}}
-function getSticker(id){if(s.stash.length<3)s.stash.push(id);else{earn(1);note('貼紙欄已滿，'+S[id].name+' 換成 1 金')}}
-function sticker(lo=1,hi=5){return pick(stickers.filter(v=>v.tier>=lo&&v.tier<=hi)).id}
-function record(x,champ=false){let b=meta.book[x.id]??={traits:[]};if(x.g||x.pre)b.rare=true;if(x.holo){b.holo=true;if(x.trait&&!b.traits.includes(x.trait))b.traits.push(x.trait)}if(champ)b.champ=true}
-function give(x,deploy=false){
- if(typeof x==='string')return getSticker(x);
- if(x.id)record(x);
- if(x.id&&(deploy||s.hand.length>=maxHand())&&team().length<5)s.board[s.board.indexOf(null)]=x;
- else if(s.hand.length<maxHand())s.hand.push(x);
- else {earn(x.id?value(x):1);note('空間不足，已回收 '+(C[x.id]?.name||x.name))}
-}
-function luck(board=team(),hero=s.hero){return (hero===2?1:0)+(mod(3)?2:0)+sum(board,x=>(x.trait==='ht_dic_1'?2:0)+(x.silent?0:({dic_01:1,dic_06:2,dic_11:1,dic_17:2,dic_18:2,neu_03:1}[x.id]||0)))}
-const chance=(p,L=luck())=>random()<Math.min(.95,p+L*.10);
-function newRun(mode,seed,mods=[],gold=0,honor=28){
- s={mode,seed,mods:mods.slice(),rng:hash(seed),uid:0,day:1,wins:0,gold,honor:mods.includes(10)?15:honor,goal:mods.includes(10)?7:10,limit:mods.includes(10)?11:15,hand:[],stash:[],board:Array(5).fill(null),notes:[],queue:[],opened:0,kills:0,dry:0,pity:0,fed:0,phase:'heroes',record:[],evo:[],debt:0};
- s.choices=sample(range(12).map(i=>i+1),3)
-}
-function choose(h){
- s.hero=h;morning();if(mod(6))give(ticket(3));
- if(h===9){earn(2);give(pack(2,1));return}
- if(h===7||h===8)earn(h-6);
- let a=range(3).map(()=>card(pick(cards.filter(x=>x.tier===1)).id));
- if(h===2&&chance(.5,0))a[0]=card(pick(cards.filter(x=>x.tier===2)).id);
- if(h===3)a[0]=card(pick(cards.filter(x=>x.tier===1&&x.keywords.some(k=>['DEATHRATTLE','SPLIT'].includes(k)))).id);
- if(h===4)a[2]=snack(1,2,'水果糖');
- if(h===5)a[2]=sticker(1,1);
- if(h===6)a[1]=card(a[0].id);
- if(h===10)a[0]=card(pick(cards.filter(x=>x.tier===1&&(x.atk>=3||x.keywords.includes('SWIFT')||x.keywords.includes('SLAY')))).id);
- s.pack={kind:'pack',starter:true,name:heroes[h-1].starterPack.split('（')[0],k:[1,6].includes(h)?2:[4,5].includes(h)?3:1,n:3,cards:a,m:2};s.phase='pack'
-}
-function morning(){
- s.phase='shop';s.used=false;s.today=0;s.refresh=0;s.bought=0;s.food=0;s.pasted=0;s.sold=0;
- let interest=Math.floor(s.gold/10),base=mod(7)?8:5,bonus=sum(s.hand,x=>x.id==='neu_05'?(x.holo?2:1):0);
- for(let x of team()){x.shares=0;if(x.id==='neu_03'&&chance(.3))bonus++;if(x.id==='drg_13')give(mini())}
- s.income=base+interest+bonus-s.debt;earn(Math.max(0,s.income));note('第 '+s.day+' 天　收入 '+s.income+' 金，含利息 '+interest+'、怪物 '+bonus+'、透支 −'+s.debt);s.debt=0;
- if(interest>=5)meta.awards.rich=true;
- if(s.hero===4&&s.day%2)give(snack(2,2,'驚喜軟糖'));
- if(mod(8))give(mini());while(s.gifts>0){give(pack(2,2));s.gifts--}
- shelf()
-}
-function pack(m,k,r=[]){return {kind:'pack',m,k,r,n:m===5?2:2*k+1,cost:m===5?5:1+m*k,name:m===5?'異能貼紙包':m===2?'一般卡包':m===3?r.map(f=>F[f].slice(-2)).join('×'):F[r[0]]+'包'}}
-function shelf(){
- const types=sample([2,3,4,5,6],3);
- s.shop=types.map(m=>pack(m===6?4:m,m===5?1:pick(s.day===1?[1]:s.day<4?[1,2]:[1,2,3]),m===6?['neutral']:m===4?[pick(races)]:m===3?sample(races,2):[]))
-}
-const price=p=>Math.max(2,p.cost-Number(mod(1))+Number(mod(7))-Number(s.hero===6&&!s.bought));
-const reroll=()=>Math.max(0,s.refresh-Number(has('neu_16')));
-function charge(x,n){x.q=(x.q||0)+1;if(x.q>=n){x.q-=n;return true}return false}
-function bingo(){for(let x of team())if(x.id==='dic_15'&&charge(x,3))team().forEach(y=>buff(y,1,2))}
-function refresh(){if(s.gold<reroll())return false;s.gold-=reroll();s.refresh++;bingo();shelf();return true}
-function variant(x,force=false){
- let m=(mod(3)?2:1)*(has('neu_21')?1.5:1),r=random(),g=mod(5)?.2:m*(s.day<6?.03:.05);
- if(r<g)x.g=pick([1,2,3,4,5,6]);else if(force||r<g+m*(s.day<6?.1:.15)){x.pre=true;x.st.push(sticker(1,2))}
-}
-function contents(p,preview=false){
- if(p.m===5)return sample(stickers,2).map(x=>x.id);
- let w=odds[Math.min(s.day,12)-1],top=w.length;
- let a=range(p.n).map(i=>{
- let n=random()*100,t=w.findIndex(v=>(n-=v)<0)+1;
- if(!i&&(s.dry>=3||s.day===2&&!s.day2))t=top;
- let race=p.m===2?null:random()<.2?'neutral':pick(p.r);
- let c=pick(cards.filter(x=>x.tier===t&&(!race||x.faction===race)));return card(c.id)});
- return sample(a,a.length)
-}
-function purchase(i,free=false){
- let p=s.shop[i];if(!p||(!free&&s.gold<price(p)))return false;
- if(!free)s.gold-=price(p);s.bought++;s.shop[i]=null;p.paid=true;
- team().filter(x=>x.id==='neu_26').forEach(x=>buff(x,2));s.queue.push(p);return true
-}
-function nextPack(){if(s.queue.length){s.pack=s.queue.shift();s.phase='pack'}else{s.pack=null;s.phase='shop'}}
-function hatch(x){if(!x.hatch){x.hatch=true;x.a=6;x.h=6;x.keys=['SHIELD'];note('燙金龍蛋孵化為 6/6 聖盾幻彩龍')}}
-function openPack(){
- let p=s.pack;if(!p||s.phase!=='pack')return;
- if(!p.cards)p.cards=contents(p);
- if(s.extra&&p.m!==5){p.cards.push(contents({...p,n:1})[0]);p.k++;p.n++;s.extra=false}
- if(p.m!==5){
- let a=p.cards.filter(x=>x.id),top=odds[Math.min(11,s.day-1)].length;
- if(!p.starter){if((s.dry>=3||s.day===2&&!s.day2)&&!a.some(x=>tier(x)===top)){let x=pick(a);Object.assign(x,card(pick(cards.filter(c=>c.tier===top&&c.faction===faction(x))).id))}
- if(s.day===2)s.day2=true;s.dry=a.some(x=>tier(x)===top)?0:s.dry+1}
- let lucky=s.hero===2&&chance(.25);
- for(let x of a){if(!s.training)variant(x,s.pity>=11||lucky);lucky=false;s.pity=special(x)?0:s.pity+1}
- }
- s.opened++;s.today++;if(s.opened>=25)meta.awards.packs=true;
- if(s.hero===1&&s.opened%3===0)s.extra=true;
- bingo();
- for(let x of team()){
- if(x.trait==='ht_drg_1')buff(x,2);
- if(x.id==='drg_01')buff(x,1);
- if(x.id==='drg_06'&&charge(x,3))hatch(x);
- if(x.id==='drg_10'&&p.paid)buff(x,p.n>=7?2:1);
- if(x.id==='drg_15'&&p.n>=5)buff(x,2);
- if(x.id==='drg_16'&&p.n>=7)team().filter(y=>is(y,'dragon')).forEach(y=>{buff(y,3);addKey(y,rollKey())})
- }
- s.selected=p.k===p.cards.length?range(p.k):[];s.phase='pick'
-}
-function accept(){
- if(s.phase!=='pick'||s.selected.length!==s.pack.k)return;
- for(let i of s.selected){
- let x=s.pack.cards[i];
- if(x.id&&team().length===5&&s.hand.length>=maxHand()&&sum(all().filter(y=>y.id===x.id&&!y.holo),y=>y.pair?2:1)>=2){s.hand.push(x);record(x);merge()}else give(x,true);if(x.id==='goo_13'&&chance(.5))give(card(x.id))
- }
- nextPack();merge();if(s.training){s.gold=0;s.shop=[null,null,null];note("練習賽　·　點下方開戰，看看怪物如何出手")}
-}
-function evolve(x,materials=[x]){
- let c=C[x.id];x.a=c.holoBaseAtk+sum(materials,y=>y.a-c.atk);x.h=c.holoBaseHp+sum(materials,y=>y.h-c.hp);x.holo=true;
- x.bounty=sum(materials,y=>y.bounty);x.keys=[...new Set(materials.flatMap(y=>y.keys))];x.g=materials.find(y=>y.g)?.g;x.pre=materials.some(y=>y.pre);delete x.pair;
- const arr=materials.flatMap(y=>y.st);x.st=[];
- for(let id of arr)if(x.st.length<slots(x)&&(!x.st.includes(id)||S[id].stackable))x.st.push(id);else getSticker(id);
- let opts=sample(races.filter(f=>f!==c.faction),3).map(f=>pick(traits.filter(t=>t.sourceFaction===f)).id);
- s.evo.push({u:x.u,opts});record(x)
-}
-function remove(x){let i=s.board.indexOf(x);if(i>=0)s.board[i]=null;else if(s.hand.includes(x))s.hand.splice(s.hand.indexOf(x),1)}
-function merge(){
- for(let x of all()){
- let group=all().filter(y=>!y.holo&&y.id===x.id);
- let pieces=group.flatMap(y=>y.pair?[y,y.pair]:[y]);if(pieces.length<3)continue;
- let [a,b,c]=pieces;for(let y of [b,c]){remove(y);if(y.pair&&!pieces.slice(0,3).includes(y.pair))give(y.pair)}
- evolve(a,[a,b,c]);return merge()
- }
-}
-function stamp(id){let e=s.evo[0];if(!e?.opts.includes(id))return;let x=all().find(y=>y.u===e.u);x.trait=id;record(x);s.evo.shift()}
-const value=x=>!x.id?1:(x.holo?2:1)+x.st.length+x.bounty+Number(x.id==='neu_01');
-function sell(x){remove(x);if(x.pair)give(x.pair);earn(value(x));s.sold++;if(x.id==='clk_01')getSticker(sticker(1,1));if(x.id==='swt_01')give(snack(1,2,'水果糖'))}
-function paste(x,id,replace=-1){
- if(x.st.includes(id)&&!S[id].stackable)return false;
- if(x.st.length>=slots(x)&&replace<0)return false;
- if(replace>=0)x.st.splice(replace,1);
- x.st.push(id);s.pasted++;if(s.hero===5)buff(x,1);if(x.id==='clk_07')buff(x,1,2);
- for(let y of team())if(y.id==='clk_09')team().filter(z=>is(z,'clockwork')).forEach(z=>buff(z,1,2));return true
-}
-function feed(x,f){
- let n=team().filter(y=>y.id==='swt_15').length+Number(s.hero===4&&chance(.5)),m=x.trait==='ht_swt_1'?2:1,a=(f.a+n)*m,b=(f.h+n)*m;
- buff(x,a,b);x.ate=(x.ate||0)+1;s.fed++;s.food++;
- if(f.extra==='key')addKey(x,rollKey());if(f.extra==='shield'&&chance(.3))addKey(x,'SHIELD');
- if(x.id==='swt_02')buff(x,0,2);
- if(x.id==='swt_07')buff(s.board[s.board.indexOf(x)-1],a>>1,b>>1);
- for(let y of team()){
- if(y.trait==='ht_swt_2')team().forEach(z=>buff(z,1));
- if(y.id==='swt_10')team().filter(z=>is(z,'sweet')).forEach(z=>buff(z,1));
- if(y.id==='swt_14'&&!is(x,'sweet')&&(y.shares||0)<2){y.shares=(y.shares||0)+1;buff(y,a,b);earn(1)}
- if(y.id==='swt_18'&&charge(y,3))give(snack(4,4,'終極金糖','key'))
- }
-}
-function dusk(){
- for(let round=0;round<(has('neu_20')?2:1);round++)for(let x of team()){
- let a=team(),i=s.board.indexOf(x),l=s.board[i-1],r=s.board[i+1],packs=s.hand.filter(y=>y.kind==='pack').length,n=new Set(a.map(faction)).size;
- if(x.trait==='ht_goo_2'||x.id==='goo_05'){
- let y=s.hand.findLast(y=>y.id);if(y){remove(y);if(y.pair)give(y.pair);if(x.trait==='ht_goo_2')buff(x,y.a,y.h);else {buff(x,y.a>>1,y.h>>1);if(y.st.length&&chance(.5)){let st=pick(y.st);if(x.st.length<slots(x)&&(!x.st.includes(st)||S[st].stackable))x.st.push(st)}}note(C[x.id].name+' 吞噬了 '+C[y.id].name)}
- }
- if(x.trait==='ht_drg_2'&&chance(.5))give(mini());if(x.trait==='ht_swt_1')give(snack(4,4,'全息巨糖'));
- switch(x.id){
- case 'goo_02':if(x.h===Math.min(...a.map(y=>y.h)))buff(x,1);break;
- case 'goo_18':{let y=pick(a.filter(z=>!z.keys.includes('SPLIT')&&!z.split));if(y)y.split=true}break;
- case 'clk_06':sample(a.filter(y=>y.st.length),2).forEach(y=>buff(y,1));break;
- case 'clk_15':if(s.pasted)getSticker(sticker(2,2));break;
- case 'clk_17':getSticker(sticker(2,4));buff(x,x.st.length);break;
- case 'dic_07':buff(pick([l,x,r].filter(Boolean)),2,1);if(chance(.15))earn(1);break;
- case 'dic_10':if(chance(.35))give(mini());break;
- case 'spi_08':buff(x,Math.min(3,s.sold),0);break;
- case 'drg_05':for(let j=0;j<packs;j++)sample(a,2).forEach(y=>buff(y,1,2));break;
- case 'drg_06':x.nights=(x.nights||0)+1;if(x.nights>=2)hatch(x);break;
- case 'drg_08':a.filter(special).forEach(y=>buff(y,1));break;
- case 'swt_04':if(s.food)buff(x,1);break;
- case 'swt_06':give(pick([snack(2,0,'跳跳糖'),snack(0,3,'汽水糖')]));break;
- case 'swt_09':{let b=2+Math.floor(s.fed/4);give(snack(b,b))}break;
- case 'swt_13':give(snack(3,3,'法式馬卡龍','shield'));break;
- case 'swt_16':a.forEach(y=>feed(y,snack(2,2)));break;
- case 'din_07':a.filter(y=>y.h>=5).forEach(y=>buff(y,0,2));break;
- case 'neu_02':buff(r,1,0);break;
- case 'neu_09':if(l&&r&&faction(l)!==faction(r)){buff(l,1);buff(r,1)}break;
- case 'neu_17':buff(x,n);break;
- case 'neu_23':a.forEach(y=>buff(y,2*n));break;
- case 'neu_24':s.gifts=(s.gifts||0)+1;getSticker(sticker(3,3));break
- }
- }
- s.debt=team().filter(x=>x.g===6).length
-}
+// Pack Monsters v5.0 — Run Lifecycle, 1+m*k Pack Store, 3-in-1 Holo Evolution, Binder & Persistence
+(function () {
+  const SAVE_KEY = "pm_v5_run_save";
+  const META_KEY = "pm_v5_meta_save";
+
+  const FACTION_META = {
+    goo: { name: "扭蛋軟泥", icon: "🟢", color: "#16a34a", packId: "pack_faction_goo" },
+    clockwork: { name: "發條玩具", icon: "⚙️", color: "#ea580c", packId: "pack_faction_clockwork" },
+    dicefolk: { name: "桌遊骰靈", icon: "🎲", color: "#db2777", packId: "pack_faction_dicefolk" },
+    spirit: { name: "舊卡怪談", icon: "👻", color: "#7c3aed", packId: "pack_faction_spirit" },
+    dragon: { name: "幻彩龍裔", icon: "🔥", color: "#dc2626", packId: "pack_faction_dragon" },
+    sweet: { name: "零食糖怪", icon: "🍬", color: "#ec4899", packId: "pack_faction_sweet" },
+    dino: { name: "盒玩恐龍", icon: "🦖", color: "#059669", packId: "pack_faction_dino" },
+    arcade: { name: "像素街機", icon: "👾", color: "#0891b2", packId: "pack_faction_arcade" },
+    neutral: { name: "中立萬用", icon: "⭐", color: "#d97706", packId: "pack_series4_legend" }
+  };
+
+  const STAKES = [
+    { level: 1, name: "實習白卡工牌", badge: "🪪", desc: "標準基準難度（3 章 9 關，終局 1 億分）", quotaMult: 1.0 },
+    { level: 2, name: "銅星熟手工牌", badge: "🥉", desc: "小型商店（1m）提前下班獎金上限縮為 +3 金", quotaMult: 1.0 },
+    { level: 3, name: "銀框領班工牌", badge: "🥈", desc: "全關卡目標分數曲線 ×1.35", quotaMult: 1.35 },
+    { level: 4, name: "金章副店工牌", badge: "🥇", desc: "目標 ×1.35；大卡包與貼紙包售價 +1 金", quotaMult: 1.35 },
+    { level: 5, name: "霓虹店長工牌", badge: "🔮", desc: "目標 ×1.5；中型商店（3m）也附帶 1 條店規考驗", quotaMult: 1.5 },
+    { level: 6, name: "黑曜督導工牌", badge: "🖤", desc: "目標 ×1.65；手牌替補席上限縮減 -2 格", quotaMult: 1.65 },
+    { level: 7, name: "稜鏡區域長工牌", badge: "🌈", desc: "全關卡目標分數曲線提升為 ×2.5（終局 2.5 億分）", quotaMult: 2.5 },
+    { level: 8, name: "奇蹟總店長金證", badge: "👑", desc: "目標 ×2.5；終極總店（3-3）同時生效 2 條 Boss 店規！", quotaMult: 2.5 }
+  ];
+
+  const GLITCH_DEFS = {
+    G1: { id: "G1", name: "錯印雙倍核", desc: "基礎產能 ×2.2，但無法黏貼任何貼紙。" },
+    G2: { id: "G2", name: "超頻玻璃芯", desc: "冷卻速度 +50%，但每跳動 10 次需停機散熱 3 秒。" },
+    G3: { id: "G3", name: "亂碼游牧者", desc: "每次跳動後隨機與場上另一友軍互換工位，雙方本場產能 +15%！" },
+    G4: { id: "G4", name: "碎裂提款機", desc: "在場撐過 1 間店下班時自動碎裂消失，當場爆出 +6 金打工暴利！" },
+    G5: { id: "G5", name: "高壓賭徒印", desc: "在場時全局獨立乘區 ×1.50 Mult，但本店目標分數 +20%。" },
+    G6: { id: "G6", name: "透支未來卡", desc: "當關產能與倍率 ×3.0 帶飛，之後每過 1 間店衰減 -30%。" }
+  };
+
+  const SNACK_CATALOG = [
+    { id: "snk_fruit", name: "水果硬糖", icon: "🍬", addP: 10, addM: 0, cdMult: 1, desc: "餵食任一怪獸：永久 +10 基礎產能" },
+    { id: "snk_cream", name: "奶油夾心", icon: "🍪", addP: 15, addM: 0.15, cdMult: 1, desc: "餵食任一怪獸：永久 +15 產能、舞台 +0.15 Mult" },
+    { id: "snk_mint", name: "極凍薄荷糖", icon: "❄️", addP: 6, addM: 0, cdMult: 0.92, desc: "餵食任一怪獸：永久 +6 產能、冷卻縮短 -8%" },
+    { id: "snk_pop", name: "霓虹跳跳糖", icon: "⚡", addP: 8, addM: 0.40, cdMult: 1, desc: "餵食任一怪獸：永久 +8 產能、舞台 +0.40 Mult" },
+    { id: "snk_rainbow", name: "彩虹軟糖", icon: "🌈", addP: 20, addM: 0.25, cdMult: 1, desc: "餵食任一怪獸：永久 +20 產能、舞台 +0.25 Mult" },
+    { id: "snk_macaron", name: "法式馬卡龍", icon: "🧁", addP: 26, addM: 0.35, cdMult: 0.95, desc: "餵食任一怪獸：永久 +26 產能、冷卻 -5%" },
+    { id: "snk_holo", name: "全息巨糖", icon: "✨", addP: 35, addM: 0.60, cdMult: 0.94, desc: "餵食任一怪獸：永久 +35 產能、舞台 +0.60 Mult、冷卻 -6%" }
+  ];
+
+  function initDBLookups() {
+    const db = window.DB;
+    db.cardsMap = Object.fromEntries(db.cards.map(x => [x.id, x]));
+    db.packsMap = Object.fromEntries(db.packs.map(x => [x.id, x]));
+    db.stickersMap = Object.fromEntries(db.stickers.map(x => [x.id, x]));
+    db.traitsMap = Object.fromEntries(db.traits.map(x => [x.id, x]));
+    db.collectorsMap = Object.fromEntries(db.collectors.map(x => [x.id, x]));
+    db.bossMap = Object.fromEntries(db.bossBlinds.map(x => [x.id, x]));
+    db.modsMap = Object.fromEntries(db.runModifiers.map(x => [x.id, x]));
+  }
+
+  function hashSeedString(str) {
+    let h = 2166136261 >>> 0;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return (h >>> 0) || 987654321;
+  }
+
+  function nextRng(run) {
+    let a = (run.rngState = ((run.rngState || 123456789) + 0x6D2B79F5) >>> 0);
+    let t = Math.imul(a ^ (a >>> 15), a | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  }
+
+  function pickOne(run, arr) {
+    if (!arr || !arr.length) return null;
+    return arr[Math.floor(nextRng(run) * arr.length)];
+  }
+
+  function shuffleWithRun(run, arr) {
+    const copy = [...arr];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(nextRng(run) * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+  function loadMeta() {
+    try {
+      const raw = localStorage.getItem(META_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (_) {}
+    return {
+      binder: {}, // cardId -> { normal: bool, variant: bool, holo: bool, champ: bool, traits: [] }
+      unlockedStake: 1,
+      bestScore: 0,
+      bestDailyTimeSec: null,
+      totalRuns: 0,
+      totalWins: 0,
+      fastRip: false,
+      muted: false,
+      defaultSpeed: 2,
+      achievements: {}
+    };
+  }
+
+  function saveMeta(meta) {
+    try { localStorage.setItem(META_KEY, JSON.stringify(meta)); } catch (_) {}
+  }
+
+  function loadRun() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (_) {}
+    return null;
+  }
+
+  function saveRun(run) {
+    try {
+      if (!run) localStorage.removeItem(SAVE_KEY);
+      else localStorage.setItem(SAVE_KEY, JSON.stringify(run));
+    } catch (_) {}
+  }
+
+  function recordBinder(meta, inst, isChampWin = false) {
+    if (!inst || inst.kind !== "monster") return;
+    const rec = meta.binder[inst.id] || { normal: false, variant: false, holo: false, champ: false, traits: [] };
+    rec.normal = true;
+    if (inst.glitchId || (inst.stickers && inst.stickers.length > 0)) rec.variant = true;
+    if (inst.isHolo) {
+      rec.holo = true;
+      if (inst.holoTraitId && !rec.traits.includes(inst.holoTraitId)) rec.traits.push(inst.holoTraitId);
+    }
+    if (isChampWin) rec.champ = true;
+    meta.binder[inst.id] = rec;
+  }
+
+  function getStageConfig(stageIndex) {
+    if (stageIndex < window.DB.stages.length) {
+      return window.DB.stages[stageIndex];
+    }
+    // Endless Shift (Ante 4+)
+    const ante = Math.floor(stageIndex / 3) + 1;
+    const sub = stageIndex % 3;
+    const sizes = ["small", "medium", "large_boss"];
+    const durs = [60, 180, 420];
+    const names = [`午夜加班第 ${ante} 區・快閃櫃`, `午夜加班第 ${ante} 區・專賣館`, `午夜加班第 ${ante} 區・無限總店`];
+    const multStep = Math.pow(35, ante - 3);
+    const baseTargets = [5e8, 5e9, 8e10];
+    return {
+      stageId: `${ante}-${sub + 1}`,
+      ante,
+      shopSize: sizes[sub],
+      name: names[sub],
+      durationSec: durs[sub],
+      targetScore: Math.round(baseTargets[sub] * multStep),
+      baseWage: sub === 0 ? 5 : (sub === 1 ? 6 : 9),
+      maxTimeBonus: 4,
+      slotsPerZone: 3,
+      totalBoardSlots: 9,
+      hasBossBlind: sub === 2,
+      packSizesUnlocked: ["small", "medium", "large", "sticker"],
+      tierOdds: { "1": 0.10, "2": 0.12, "3": 0.22, "4": 0.30, "5": 0.26 },
+      stickerTierOdds: { "1": 0.10, "2": 0.20, "3": 0.35, "4": 0.35 }
+    };
+  }
+
+  function getHandCap(run) {
+    let cap = 10;
+    if (run.collectorId === "col_09") cap += 1;
+    if ((run.stakeLevel || 1) >= 6) cap -= 2;
+    return cap;
+  }
+
+  function getStickerSlotCap(run, inst) {
+    let cap = inst.isHolo ? 3 : 2;
+    if ((run.modifiers || []).includes("mod_02")) cap += 1;
+    return cap;
+  }
+
+  function getMaxInterest(run) {
+    let cap = run.collectorId === "col_09" ? 8 : 5;
+    const allOwned = getAllOwnedMonsters(run);
+    allOwned.forEach(u => {
+      if (u.id === "neu_21") cap += 3;
+    });
+    return cap;
+  }
+
+  function getAllOwnedMonsters(run) {
+    const list = [];
+    ["showcase", "stage", "backstage"].forEach(z => {
+      (run.board[z] || []).forEach(u => { if (u) list.push(u); });
+    });
+    (run.hand || []).forEach(h => { if (h && h.kind === "monster") list.push(h); });
+    return list;
+  }
+
+  function getDailySeedInfo() {
+    const now = new Date();
+    const ymd = `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, "0")}-${String(now.getUTCDate()).padStart(2, "0")}`;
+    const seedStr = `DAILY-${ymd}`;
+    const h = hashSeedString(seedStr);
+    const col = window.DB.collectors[h % window.DB.collectors.length];
+    const mod = window.DB.runModifiers[(h >>> 4) % window.DB.runModifiers.length];
+    return { ymd, seedStr, collectorId: col.id, modifierId: mod.id };
+  }
+
+  // Create new run candidate (hero selection screen or direct start)
+  function createRunDraft(mode, opts = {}) {
+    let seedStr = opts.seedStr || `PM-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
+    let modifiers = opts.modifiers ? [...opts.modifiers] : [];
+    let stakeLevel = opts.stakeLevel || 1;
+    let forcedCollector = opts.collectorId || null;
+
+    if (mode === "daily") {
+      const d = getDailySeedInfo();
+      seedStr = d.seedStr;
+      modifiers = [d.modifierId];
+      forcedCollector = d.collectorId;
+      stakeLevel = 1;
+    }
+
+    const seedInt = hashSeedString(seedStr);
+    const stakeObj = STAKES.find(s => s.level === stakeLevel) || STAKES[0];
+    const run = {
+      version: "5.0.0",
+      mode,
+      seedStr,
+      seedInt,
+      rngState: seedInt,
+      stakeLevel,
+      stakeQuotaMult: stakeObj.quotaMult,
+      modifiers,
+      phase: "pick_hero", // pick_hero | prep | opening_pack | holo_choice | shift | shift_summary | game_over | victory
+      collectorOptions: [],
+      collectorId: null,
+      stageIndex: 0,
+      gold: opts.startGold != null ? Number(opts.startGold) : 4,
+      refreshCount: 0,
+      firstPackBoughtThisStage: false,
+      prepSkillUsed: false,
+      linnaCopyUsed: false,
+      dahaoSweepUsed: false,
+      minaAwakened: false,
+      kaiTicketGranted: false,
+      nextQuotaWagerMult: 1.0,
+      packsRippedTotal: 0,
+      packsRippedThisPrep: 0,
+      packsAndRefreshesTotal: 0,
+      snacksUsedTotal: 0,
+      snacksUsedThisPrep: 0,
+      stickersAppliedThisPrep: false,
+      soldOrDiscardedThisPrep: 0,
+      pityNoMaxTierPacks: 0,
+      pityNoVariantCards: 0,
+      stage12Guaranteed2StarPending: true,
+      totalElapsedShiftSec: 0,
+      peakSingleShopScore: 0,
+      totalMilestonesInRun: 0,
+      uidCounter: 1,
+      board: {
+        showcase: [null, null, null],
+        stage: [null, null, null],
+        backstage: [null, null, null]
+      },
+      hand: [],
+      stickerTray: [],
+      shelf: [null, null, null],
+      anteBossBlinds: {}, // ante -> [bossId, ...]
+      activePackModal: null,
+      pendingHoloQueue: [],
+      lastWageSummary: null
+    };
+
+    // Roll Boss Blinds ahead of time for Ante 1, 2, 3 (previewable like Balatro!)
+    for (let ante = 1; ante <= 6; ante++) {
+      const pool = window.DB.bossBlinds.filter(b => b.minAnte <= Math.min(3, ante));
+      const picks = shuffleWithRun(run, pool);
+      const count = (ante >= 3 && (stakeLevel >= 8 || ante >= 4)) ? 2 : 1;
+      run.anteBossBlinds[ante] = picks.slice(0, count).map(b => b.id);
+    }
+
+    if (forcedCollector) {
+      run.collectorOptions = [forcedCollector];
+      selectCollectorAndStart(run, forcedCollector);
+    } else {
+      const shuffled = shuffleWithRun(run, window.DB.collectors.map(c => c.id));
+      run.collectorOptions = shuffled.slice(0, 3);
+    }
+
+    return run;
+  }
+
+  function makeMonsterInstance(run, cardId, opts = {}) {
+    const inst = {
+      uid: `u_${run.uidCounter++}`,
+      kind: "monster",
+      id: cardId,
+      count: 1, // 1 or 2 (2/3 stacked pair in hand!)
+      isHolo: !!opts.isHolo,
+      holoTraitId: opts.holoTraitId || null,
+      glitchId: opts.glitchId || null,
+      stickers: opts.stickers ? [...opts.stickers] : [],
+      extraKeywords: [],
+      permBonusP: opts.permBonusP || 0,
+      permBonusM: opts.permBonusM || 0,
+      permCdMult: 1.0,
+      snacksEaten: 0,
+      eggProgress: 0,
+      bountyGold: 0,
+      stagesAged: 0
+    };
+    return inst;
+  }
+
+  function makeSnackItem(run, snackDef, extraP = 0) {
+    return {
+      uid: `i_${run.uidCounter++}`,
+      kind: "snack",
+      snackId: snackDef.id,
+      name: snackDef.name,
+      icon: snackDef.icon,
+      addP: snackDef.addP + extraP,
+      addM: snackDef.addM || 0,
+      cdMult: snackDef.cdMult || 1,
+      desc: extraP > 0 ? `餵食任一怪獸：永久 +${snackDef.addP + extraP} 產能` : snackDef.desc
+    };
+  }
+
+  function makeSealedPackItem(run, offer) {
+    return {
+      uid: `p_${run.uidCounter++}`,
+      kind: "pack",
+      packOffer: { ...offer, price: 0 }
+    };
+  }
+
+  function makeHoloTicketItem(run) {
+    return {
+      uid: `t_${run.uidCounter++}`,
+      kind: "ticket",
+      name: "奇蹟全息進化券",
+      icon: "🎫",
+      desc: "拖曳或指定場上／手牌 1 隻非閃卡怪，直接進化為 ✨ 跨族閃卡並三選一特技！"
+    };
+  }
+
+  function selectCollectorAndStart(run, collectorId) {
+    run.collectorId = collectorId;
+    if ((run.modifiers || []).includes("mod_06")) {
+      run.hand.push(makeHoloTicketItem(run));
+    }
+
+    // Collector bonus starting gold / items
+    if (collectorId === "col_04") {
+      run.hand.push(makeSnackItem(run, SNACK_CATALOG[0], 0)); // 水果糖
+      // Also col_04 gets surprise candy on X-1 stages:
+      run.hand.push(makeSnackItem(run, { id: "snk_surp", name: "驚喜軟糖", icon: "🍬", addP: 8, addM: 0.15, cdMult: 1, desc: "永久 +8 產能、+0.15 Mult" }));
+    }
+    if (collectorId === "col_05") {
+      const s1 = pickOne(run, window.DB.stickers.filter(s => s.tier === 1));
+      if (s1) run.stickerTray.push(s1.id);
+    }
+    if (collectorId === "col_07") run.gold += 2;
+    if (collectorId === "col_08") run.gold += 3;
+    if (collectorId === "col_09") {
+      run.gold += 3;
+      run.hand.push(makeSealedPackItem(run, buildGeneralOffer(1, "1-1")));
+    }
+
+    // Open Collector's free starter pack immediately!
+    const starterOffer = buildCollectorStarterOffer(run, collectorId);
+    generateShelf(run);
+    if ((run.modifiers || []).includes("mod_08")) {
+      run.hand.push(makeSealedPackItem(run, buildMiniPackOffer(run)));
+    }
+    openPackOffer(run, starterOffer, true);
+  }
+
+  function buildCollectorStarterOffer(run, cid) {
+    const base = {
+      uid: `starter_${cid}`,
+      kind: "monster_pack",
+      title: "專屬迎新起始包",
+      art: "packs/pack_series1_starter.webp",
+      cardCount: 3,
+      pickCount: 2,
+      price: 0,
+      starterMode: cid
+    };
+    if (cid === "col_02" || cid === "col_07" || cid === "col_08") base.pickCount = 1;
+    if (cid === "col_04" || cid === "col_05") { base.cardCount = 2; base.pickCount = 2; }
+    return base;
+  }
+
+  function buildGeneralOffer(k, stageId) {
+    const arts = {
+      1: "packs/pack_series1_starter.webp",
+      2: "packs/pack_series2_booster.webp",
+      3: "packs/pack_series3_master.webp"
+    };
+    const sizeNames = { 1: "小包", 2: "中包", 3: "大包" };
+    return {
+      kind: "monster_pack",
+      subType: "general",
+      k,
+      m: 2,
+      title: `一般補充・${sizeNames[k]}`,
+      subtitle: `${2 * k + 1} 選 ${k} · 全種族隨機`,
+      art: arts[k],
+      cardCount: 2 * k + 1,
+      pickCount: k,
+      price: 1 + 2 * k
+    };
+  }
+
+  function buildMiniPackOffer(run) {
+    return {
+      kind: "monster_pack",
+      subType: "mini",
+      k: 1,
+      m: 0,
+      title: "🎁 迷你體驗包",
+      subtitle: "2 選 1 · 免費贈禮（或留手牌囤包）",
+      art: "packs/pack_special_mini.webp",
+      cardCount: 2,
+      pickCount: 1,
+      price: 0
+    };
+  }
+
+  function buildBossLootPackOffer() {
+    return {
+      kind: "monster_pack",
+      subType: "boss_loot",
+      k: 1,
+      m: 0,
+      title: "🏆 業績大賞戰利品包",
+      subtitle: "3 選 1 · 保底高星核心＋預裝貼紙",
+      art: "packs/pack_special_loot.webp",
+      cardCount: 3,
+      pickCount: 1,
+      price: 0
+    };
+  }
+
+  function adjustOfferPrice(run, offer) {
+    if (offer.price <= 0) return 0;
+    let p = offer.price;
+    if ((run.modifiers || []).includes("mod_01")) p = Math.max(2, p - 1);
+    if ((run.modifiers || []).includes("mod_07")) p += 1;
+    if ((run.stakeLevel || 1) >= 4 && (offer.k === 3 || offer.kind === "sticker_pack")) p += 1;
+    if (run.collectorId === "col_06" && !run.firstPackBoughtThisStage) p = Math.max(2, p - 1);
+    return p;
+  }
+
+  function generateShelf(run) {
+    const stg = getStageConfig(run.stageIndex);
+    const allowedK = [1];
+    if (stg.packSizesUnlocked.includes("medium")) allowedK.push(2);
+    if (stg.packSizesUnlocked.includes("large")) allowedK.push(3);
+
+    const facs = ["goo", "clockwork", "dicefolk", "spirit", "dragon", "sweet", "dino", "arcade"];
+    const candidates = [];
+
+    // 1. General Packs
+    allowedK.forEach(k => candidates.push({ key: `gen_${k}`, weight: 22, build: () => buildGeneralOffer(k, stg.stageId) }));
+
+    // 2. Single Faction Packs
+    facs.forEach(fac => {
+      const k = pickOne(run, allowedK);
+      const fm = FACTION_META[fac];
+      const sz = { 1: "小包", 2: "中包", 3: "大包" }[k];
+      candidates.push({
+        key: `fac_${fac}`,
+        weight: 8,
+        build: () => ({
+          kind: "monster_pack",
+          subType: "faction",
+          faction: fac,
+          k,
+          m: 4,
+          title: `${fm.icon} ${fm.name}・${sz}`,
+          subtitle: `${2 * k + 1} 選 ${k} · 80% ${fm.name}`,
+          art: `packs/${fm.packId}.webp`,
+          cardCount: 2 * k + 1,
+          pickCount: k,
+          price: 1 + 4 * k
+        })
+      });
+    });
+
+    // 3. Dual-Faction Packs
+    for (let i = 0; i < 3; i++) {
+      const pair = shuffleWithRun(run, facs).slice(0, 2);
+      const k = pickOne(run, allowedK);
+      const fA = FACTION_META[pair[0]], fB = FACTION_META[pair[1]];
+      const sz = { 1: "小包", 2: "中包", 3: "大包" }[k];
+      candidates.push({
+        key: `dual_${pair[0]}_${pair[1]}`,
+        weight: 12,
+        build: () => ({
+          kind: "monster_pack",
+          subType: "dual",
+          factions: pair,
+          k,
+          m: 3,
+          title: `${fA.icon}${fB.icon} 雙族聯名・${sz}`,
+          subtitle: `${2 * k + 1} 選 ${k} · ${fA.name.slice(2)}/${fB.name.slice(2)}`,
+          art: `packs/${fA.packId}.webp`,
+          cardCount: 2 * k + 1,
+          pickCount: k,
+          price: 1 + 3 * k
+        })
+      });
+    }
+
+    // 4. Pure Neutral Pack
+    if (run.stageIndex >= 1) {
+      const k = pickOne(run, allowedK);
+      const sz = { 1: "小包", 2: "中包", 3: "大包" }[k];
+      candidates.push({
+        key: "pure_neutral",
+        weight: 8,
+        build: () => ({
+          kind: "monster_pack",
+          subType: "neutral",
+          k,
+          m: 4,
+          title: `⚪ 純中立萬用・${sz}`,
+          subtitle: `${2 * k + 1} 選 ${k} · 100% 中立卡`,
+          art: "packs/pack_series4_legend.webp",
+          cardCount: 2 * k + 1,
+          pickCount: k,
+          price: 1 + 4 * k
+        })
+      });
+    }
+
+    // 5. Sticker Pack
+    candidates.push({
+      key: "sticker_pack",
+      weight: 22,
+      build: () => ({
+        kind: "sticker_pack",
+        subType: "sticker",
+        k: 1,
+        title: "🏷️ 貼紙扭蛋包",
+        subtitle: "2 選 1 · 獨家電路與乘區貼紙",
+        art: "packs/pack_special_sticker.webp",
+        cardCount: 2,
+        pickCount: 1,
+        price: 5
+      })
+    });
+
+    // 6. Rare Special Packs (Candy Bag 4G, Glitch Box 8G, High-Roller 9G)
+    candidates.push({
+      key: "candy_bag",
+      weight: 7,
+      build: () => ({
+        kind: "snack_pack",
+        subType: "candy",
+        k: 2,
+        title: "🍬 糖果福袋包",
+        subtitle: "3 選 2 · 永久強化零食（不佔貼紙格）",
+        art: "packs/pack_faction_sweet.webp",
+        cardCount: 3,
+        pickCount: 2,
+        price: 4
+      })
+    });
+
+    if (run.stageIndex >= 2) {
+      candidates.push({
+        key: "glitch_box",
+        weight: 6,
+        build: () => ({
+          kind: "monster_pack",
+          subType: "glitch_box",
+          k: 1,
+          title: "🌈 異變改裝盲盒包",
+          subtitle: "3 選 1 · 100% 預裝貼紙或⚡異變卡",
+          art: "packs/pack_special_glitch.webp",
+          cardCount: 3,
+          pickCount: 1,
+          price: 8
+        })
+      });
+    }
+
+    if (run.stageIndex >= 4) {
+      candidates.push({
+        key: "blackmarket",
+        weight: 5,
+        build: () => ({
+          kind: "monster_pack",
+          subType: "blackmarket",
+          k: 1,
+          title: "🎰 跳級豪賭盲包",
+          subtitle: "3 選 1 · 保底最高星＋25% 跳級偷高星",
+          art: "packs/pack_special_blackmarket.webp",
+          cardCount: 3,
+          pickCount: 1,
+          price: 9
+        })
+      });
+    }
+
+    // Pick 3 distinct shelf offers by weight
+    const chosen = [];
+    let pool = [...candidates];
+    for (let slot = 0; slot < 3; slot++) {
+      const totalW = pool.reduce((s, x) => s + x.weight, 0);
+      let r = nextRng(run) * totalW;
+      let idx = 0;
+      for (let i = 0; i < pool.length; i++) {
+        r -= pool[i].weight;
+        if (r <= 0) { idx = i; break; }
+      }
+      const picked = pool.splice(idx, 1)[0];
+      const offer = picked.build();
+      offer.shelfSlot = slot;
+      offer.peekedCard = null;
+      chosen.push(offer);
+    }
+    run.shelf = chosen;
+  }
+
+  function rollTierFromOdds(run, oddsObj) {
+    const r = nextRng(run);
+    let acc = 0;
+    let maxUnlocked = 1;
+    for (let t = 1; t <= 5; t++) {
+      const w = oddsObj[String(t)] || 0;
+      if (w > 0) maxUnlocked = t;
+      acc += w;
+      if (r <= acc && w > 0) return t;
+    }
+    return maxUnlocked;
+  }
+
+  function getMaxUnlockedTier(oddsObj) {
+    let m = 1;
+    for (let t = 1; t <= 5; t++) if ((oddsObj[String(t)] || 0) > 0) m = t;
+    return m;
+  }
+
+  function rollMonsterCardsForOffer(run, offer) {
+    const stg = getStageConfig(run.stageIndex);
+    const maxTier = getMaxUnlockedTier(stg.tierOdds);
+    let count = offer.cardCount;
+    let picks = offer.pickCount;
+
+    // Collector col_01 Xiaofeng: every 3rd pack ripped gives +1 card & +1 pick!
+    const isStarter = !!offer.starterMode;
+    if (!isStarter && run.collectorId === "col_01" && ((run.packsRippedTotal + 1) % 3 === 0)) {
+      count += 1;
+      picks += 1;
+    }
+
+    const isGodPack = !isStarter && nextRng(run) < 0.01;
+    const results = [];
+    let sawMaxTier = false;
+
+    for (let i = 0; i < count; i++) {
+      let tier = 1;
+      if (isStarter) {
+        tier = (offer.starterMode === "col_02" && i === 0 && nextRng(run) < 0.5) ? 2 : 1;
+      } else if (isGodPack) {
+        tier = Math.max(maxTier, Math.min(5, maxTier + (nextRng(run) < 0.4 ? 1 : 0)));
+      } else if (offer.subType === "blackmarket" || offer.subType === "boss_loot") {
+        tier = maxTier;
+        if (offer.subType === "blackmarket" && nextRng(run) < 0.25) tier = Math.min(5, tier + 1);
+      } else {
+        tier = rollTierFromOdds(run, stg.tierOdds);
+      }
+
+      // Stage 1-2 first pack 2* guarantee
+      if (!isStarter && run.stageIndex === 1 && run.stage12Guaranteed2StarPending && i === count - 1 && !results.some(x => cardDef(x.id).tier >= 2)) {
+        tier = 2;
+      }
+      // Pity: 3 consecutive packs without maxTier
+      if (!isStarter && run.pityNoMaxTierPacks >= 3 && i === count - 1 && !sawMaxTier) {
+        tier = maxTier;
+      }
+      if (tier >= maxTier) sawMaxTier = true;
+
+      // Determine faction filter
+      let facFilter = null;
+      if (isStarter) {
+        if (offer.starterMode === "col_10" && i === 0) facFilter = c => c.faction === "arcade";
+        else if (offer.starterMode === "col_03" && i === 0) facFilter = c => c.keywords.includes("DEATHRATTLE") || c.keywords.includes("SPLIT");
+      } else if (offer.subType === "faction") {
+        const wantFac = nextRng(run) < 0.80 ? offer.faction : "neutral";
+        facFilter = c => c.faction === wantFac;
+      } else if (offer.subType === "dual") {
+        const r = nextRng(run);
+        const wantFac = r < 0.40 ? offer.factions[0] : (r < 0.80 ? offer.factions[1] : "neutral");
+        facFilter = c => c.faction === wantFac;
+      } else if (offer.subType === "neutral") {
+        facFilter = c => c.faction === "neutral";
+      }
+
+      let pool = window.DB.cards.filter(c => c.tier === tier && (!facFilter || facFilter(c)));
+      if (!pool.length) pool = window.DB.cards.filter(c => c.tier === tier);
+
+      // Starter col_06 guaranteed pair
+      let chosenDef = pickOne(run, pool);
+      if (isStarter && offer.starterMode === "col_06" && i === 1 && results[0]) {
+        chosenDef = window.DB.cardsMap[results[0].id];
+      }
+
+      const inst = makeMonsterInstance(run, chosenDef.id);
+
+      // Roll Pre-attached Sticker or Glitch variant
+      if (!isStarter) {
+        const hasAppraiser = getAllOwnedMonsters(run).some(u => u.id === "neu_21");
+        const modDouble = (run.modifiers || []).includes("mod_03") ? 2.0 : 1.0;
+        const appMult = hasAppraiser ? 1.5 : 1.0;
+        let stickerRate = (run.stageIndex < 3 ? 0.10 : 0.15) * modDouble * appMult;
+        let glitchRate = ((run.modifiers || []).includes("mod_05") ? 0.20 : (run.stageIndex < 3 ? 0.03 : 0.05)) * modDouble * appMult;
+
+        const forceVariant = isGodPack || offer.subType === "glitch_box" || offer.subType === "boss_loot" ||
+          (run.pityNoVariantCards >= 11) ||
+          (run.collectorId === "col_02" && i === 0 && nextRng(run) < 0.25);
+
+        if (forceVariant || nextRng(run) < (stickerRate + glitchRate)) {
+          run.pityNoVariantCards = 0;
+          const doGlitch = !isGodPack && offer.subType !== "boss_loot" && (nextRng(run) < (glitchRate / (stickerRate + glitchRate + 0.001)));
+          if (doGlitch) {
+            const gKey = pickOne(run, Object.keys(GLITCH_DEFS));
+            inst.glitchId = gKey;
+          } else {
+            const stPool = window.DB.stickers.filter(s => s.tier <= (isGodPack ? 3 : 2));
+            const stPick = pickOne(run, stPool);
+            if (stPick) inst.stickers.push(stPick.id);
+          }
+        } else {
+          run.pityNoVariantCards++;
+        }
+      }
+
+      results.push(inst);
+    }
+
+    if (!isStarter) {
+      if (run.stageIndex === 1) run.stage12Guaranteed2StarPending = false;
+      run.pityNoMaxTierPacks = sawMaxTier ? 0 : (run.pityNoMaxTierPacks + 1);
+    }
+
+    return { items: results, pickCount: Math.min(count, picks), isGodPack };
+  }
+
+  function cardDef(id) {
+    return window.DB.cardsMap[id];
+  }
+
+  function openPackOffer(run, offer, isFreeOrFromHand = false) {
+    let modalData = null;
+    if (offer.kind === "sticker_pack") {
+      const stg = getStageConfig(run.stageIndex);
+      const t1 = rollTierFromOdds(run, stg.stickerTierOdds);
+      const t2 = rollTierFromOdds(run, stg.stickerTierOdds);
+      const p1 = pickOne(run, window.DB.stickers.filter(s => s.tier === t1)) || window.DB.stickers[0];
+      let pool2 = window.DB.stickers.filter(s => s.tier === t2 && s.id !== p1.id);
+      if (!pool2.length) pool2 = window.DB.stickers.filter(s => s.id !== p1.id);
+      const p2 = pickOne(run, pool2);
+      modalData = {
+        offer,
+        packKind: "sticker_pack",
+        swollen: false,
+        popped: false,
+        maxTier: Math.max(p1.tier, p2.tier),
+        isGodPack: false,
+        pickCount: 1,
+        selectedIndices: [],
+        canStoreSealed: false,
+        options: [p1, p2].map(s => ({ kind: "sticker", stickerId: s.id }))
+      };
+    } else if (offer.kind === "snack_pack") {
+      const pool = shuffleWithRun(run, SNACK_CATALOG.slice(0, 6)).slice(0, 3);
+      modalData = {
+        offer,
+        packKind: "snack_pack",
+        swollen: false,
+        popped: false,
+        maxTier: 3,
+        isGodPack: false,
+        pickCount: 2,
+        selectedIndices: [],
+        canStoreSealed: false,
+        options: pool.map(sn => makeSnackItem(run, sn, 0))
+      };
+    } else {
+      const rolled = offer._preRolled || rollMonsterCardsForOffer(run, offer);
+      const maxT = Math.max(...rolled.items.map(it => cardDef(it.id).tier));
+      modalData = {
+        offer,
+        packKind: "monster_pack",
+        swollen: false,
+        popped: false,
+        maxTier: maxT,
+        isGodPack: rolled.isGodPack,
+        pickCount: rolled.pickCount,
+        selectedIndices: [],
+        canStoreSealed: !offer.starterMode && !offer._fromHand,
+        options: rolled.items
+      };
+    }
+
+    run.activePackModal = modalData;
+    run.phase = "opening_pack";
+    saveRun(run);
+  }
+
+  // Triggered when player taps the foil pack to pop it!
+  function popActivePack(run) {
+    const m = run.activePackModal;
+    if (!m || m.popped) return;
+    m.popped = true;
+
+    if (!m.offer.starterMode) {
+      run.packsRippedTotal++;
+      run.packsRippedThisPrep++;
+      run.packsAndRefreshesTotal++;
+
+      // Dragon permanent pack-rip triggers across board & hand!
+      const isMedOrLarge = (m.offer.k || 1) >= 2;
+      const isLarge = (m.offer.k || 1) >= 3;
+      const allOwned = getAllOwnedMonsters(run);
+      const hasDrg16 = allOwned.filter(u => u.id === "drg_16");
+
+      allOwned.forEach(u => {
+        const mult = u.count || 1;
+        if (u.id === "drg_01") u.permBonusP = (u.permBonusP || 0) + 5 * mult;
+        if (u.id === "drg_10") u.permBonusP = (u.permBonusP || 0) + (isLarge ? 16 : 8) * mult;
+        if (u.id === "drg_15" && isMedOrLarge) u.permBonusP = (u.permBonusP || 0) + 18 * mult;
+        if (u.isHolo && u.holoTraitId === "ht_drg_1") u.permBonusP = (u.permBonusP || 0) + 12;
+        if (u.id === "drg_06") {
+          u.eggProgress = (u.eggProgress || 0) + 1;
+          checkDragonEggHatch(u);
+        }
+        if (isLarge && hasDrg16.length > 0 && (cardDef(u.id).faction === "dragon" || u.id === "neu_07" || u.id === "neu_26")) {
+          u.permBonusP = (u.permBonusP || 0) + 25 * hasDrg16.length;
+        }
+      });
+      if (isLarge) {
+        hasDrg16.forEach(d => { d.permXMultBonus = (d.permXMultBonus || 0) + 0.15; });
+      }
+    }
+    saveRun(run);
+  }
+
+  function storeActivePackSealed(run) {
+    const m = run.activePackModal;
+    if (!m || !m.canStoreSealed) return { ok: false, msg: "此卡包無法原封收納" };
+    if (run.hand.length >= getHandCap(run)) return { ok: false, msg: "手牌替補席已滿！" };
+    run.hand.push(makeSealedPackItem(run, m.offer));
+    run.activePackModal = null;
+    run.phase = "prep";
+    saveRun(run);
+    return { ok: true };
+  }
+
+  function confirmPackPicks(run, meta) {
+    const m = run.activePackModal;
+    if (!m || !m.popped) return { ok: false, msg: "請先捏爆卡包" };
+    if (m.selectedIndices.length !== m.pickCount) {
+      return { ok: false, msg: `請揀選 ${m.pickCount} 項` };
+    }
+
+    const unpickedCount = m.options.length - m.selectedIndices.length;
+    if (unpickedCount > 0) addSpiritSoulAbsorb(run, unpickedCount);
+
+    for (const idx of m.selectedIndices) {
+      const opt = m.options[idx];
+      if (opt.kind === "sticker") {
+        if (run.stickerTray.length < 3) {
+          run.stickerTray.push(opt.stickerId);
+        } else {
+          run.gold += 1; // tray full fallback
+        }
+      } else if (opt.kind === "snack") {
+        if (run.hand.length < getHandCap(run)) run.hand.push(opt);
+      } else if (opt.kind === "monster") {
+        recordBinder(meta, opt, false);
+        deliverMonsterToPlayer(run, opt);
+        // goo_13 Twin Slime 50% free copy!
+        if (opt.id === "goo_13") {
+          const L = (run.collectorId === "col_02" ? 1 : 0) + ((run.modifiers || []).includes("mod_03") ? 2 : 0);
+          if (nextRng(run) < Math.min(0.95, 0.50 + 0.10 * L)) {
+            deliverMonsterToPlayer(run, makeMonsterInstance(run, "goo_13"));
+          }
+        }
+      }
+    }
+
+    saveMeta(meta);
+    run.activePackModal = null;
+    checkAllTriples(run, meta);
+    if (run.pendingHoloQueue.length > 0) {
+      run.phase = "holo_choice";
+    } else {
+      run.phase = "prep";
+    }
+    saveRun(run);
+    return { ok: true };
+  }
+
+  function deliverMonsterToPlayer(run, inst) {
+    // 1. Check if adding this triggers a 3/3 triple immediately (even if hand is full!)
+    const existingCount = countNonHoloCopies(run, inst.id);
+    if (existingCount >= 2) {
+      run.hand.push(inst); // temporarily push, checkAllTriples will immediately merge 3 -> 1!
+      return;
+    }
+
+    // 2. Auto-place on empty Showcase -> Stage -> Backstage slot if board has open slots and hand is getting full or early game starter
+    const stg = getStageConfig(run.stageIndex);
+    const slots = stg.slotsPerZone || 2;
+    const prefOrder = [cardDef(inst.id).preferredZone || "showcase", "showcase", "stage", "backstage"];
+    if (getAllBoardUnits(run).length < stg.totalBoardSlots && run.stageIndex === 0 && getAllBoardUnits(run).length < 3) {
+      for (const z of prefOrder) {
+        for (let c = 0; c < slots; c++) {
+          if (!run.board[z][c]) {
+            run.board[z][c] = inst;
+            return;
+          }
+        }
+      }
+    }
+
+    // 3. Stack onto an existing normal copy in Hand (2/3 pair saves hand space!)
+    const pairTarget = run.hand.find(h => h && h.kind === "monster" && !h.isHolo && h.id === inst.id && (h.count || 1) === 1 && !h.glitchId && !inst.glitchId);
+    if (pairTarget) {
+      pairTarget.count = 2;
+      pairTarget.permBonusP = (pairTarget.permBonusP || 0) + (inst.permBonusP || 0);
+      pairTarget.permBonusM = (pairTarget.permBonusM || 0) + (inst.permBonusM || 0);
+      inst.stickers.forEach(s => {
+        if (pairTarget.stickers.length < getStickerSlotCap(run, pairTarget) && !pairTarget.stickers.includes(s)) {
+          pairTarget.stickers.push(s);
+        } else if (run.stickerTray.length < 3) {
+          run.stickerTray.push(s);
+        } else {
+          run.gold += 1;
+        }
+      });
+      return;
+    }
+
+    // 4. Put in Hand if space, otherwise try empty board slot, otherwise sell for +1G
+    if (run.hand.length < getHandCap(run)) {
+      run.hand.push(inst);
+      return;
+    }
+    for (const z of prefOrder) {
+      for (let c = 0; c < slots; c++) {
+        if (!run.board[z][c]) {
+          run.board[z][c] = inst;
+          return;
+        }
+      }
+    }
+    run.gold += getSellValue(inst);
+  }
+
+  function getAllBoardUnits(run) {
+    const arr = [];
+    ["showcase", "stage", "backstage"].forEach(z => {
+      run.board[z].forEach((u, col) => { if (u) arr.push({ u, z, col }); });
+    });
+    return arr;
+  }
+
+  function countNonHoloCopies(run, cardId) {
+    let total = 0;
+    ["showcase", "stage", "backstage"].forEach(z => {
+      run.board[z].forEach(u => { if (u && !u.isHolo && u.id === cardId) total += (u.count || 1); });
+    });
+    run.hand.forEach(h => {
+      if (h && h.kind === "monster" && !h.isHolo && h.id === cardId) total += (h.count || 1);
+    });
+    return total;
+  }
+
+  function checkAllTriples(run, meta) {
+    // Scan all card IDs that have >= 3 non-holo copies
+    const counts = {};
+    getAllOwnedMonsters(run).forEach(u => {
+      if (!u.isHolo) counts[u.id] = (counts[u.id] || 0) + (u.count || 1);
+    });
+
+    Object.keys(counts).forEach(cid => {
+      if (counts[cid] >= 3) {
+        performTripleMerge(run, meta, cid);
+      }
+    });
+  }
+
+  function performTripleMerge(run, meta, cardId) {
+    let needed = 3;
+    let anchorLoc = null; // keep the first board location if any
+    const mergedStickers = [];
+    let sumBonusP = 0, sumBonusM = 0, sumSnacks = 0, sumBounty = 0;
+    let minCdMult = 1.0;
+    let keepGlitch = null;
+    const extraKws = [];
+
+    // Prefer keeping board position first
+    ["showcase", "stage", "backstage"].forEach(z => {
+      for (let c = 0; c < 3; c++) {
+        const u = run.board[z][c];
+        if (u && !u.isHolo && u.id === cardId && needed > 0) {
+          if (!anchorLoc) anchorLoc = { type: "board", z, c };
+          needed -= 1;
+          sumBonusP += u.permBonusP || 0;
+          sumBonusM += u.permBonusM || 0;
+          sumSnacks += u.snacksEaten || 0;
+          sumBounty += u.bountyGold || 0;
+          minCdMult = Math.min(minCdMult, u.permCdMult || 1);
+          if (u.glitchId && !keepGlitch) keepGlitch = u.glitchId;
+          (u.stickers || []).forEach(s => mergedStickers.push(s));
+          (u.extraKeywords || []).forEach(k => { if (!extraKws.includes(k)) extraKws.push(k); });
+          run.board[z][c] = null;
+        }
+      }
+    });
+
+    // Then pull from Hand
+    for (let i = 0; i < run.hand.length && needed > 0; i++) {
+      const h = run.hand[i];
+      if (h && h.kind === "monster" && !h.isHolo && h.id === cardId) {
+        const cnt = h.count || 1;
+        if (!anchorLoc) anchorLoc = { type: "hand", index: i };
+        if (cnt <= needed) {
+          needed -= cnt;
+          sumBonusP += h.permBonusP || 0;
+          sumBonusM += h.permBonusM || 0;
+          sumSnacks += h.snacksEaten || 0;
+          sumBounty += h.bountyGold || 0;
+          minCdMult = Math.min(minCdMult, h.permCdMult || 1);
+          if (h.glitchId && !keepGlitch) keepGlitch = h.glitchId;
+          (h.stickers || []).forEach(s => mergedStickers.push(s));
+          (h.extraKeywords || []).forEach(k => { if (!extraKws.includes(k)) extraKws.push(k); });
+          run.hand.splice(i, 1);
+          i--;
+        } else {
+          // had count 2, only needed 1
+          h.count = cnt - needed;
+          needed = 0;
+        }
+      }
+    }
+
+    const holoInst = makeMonsterInstance(run, cardId, {
+      isHolo: true,
+      glitchId: keepGlitch,
+      permBonusP: sumBonusP,
+      permBonusM: sumBonusM
+    });
+    holoInst.permCdMult = minCdMult;
+    holoInst.snacksEaten = sumSnacks;
+    holoInst.bountyGold = sumBounty;
+    holoInst.extraKeywords = extraKws;
+
+    const maxSt = getStickerSlotCap(run, holoInst);
+    mergedStickers.forEach(sid => {
+      const sDef = window.DB.stickersMap[sid];
+      const canAdd = holoInst.stickers.length < maxSt && (sDef.stackable || !holoInst.stickers.includes(sid));
+      if (canAdd && holoInst.glitchId !== "G1") {
+        holoInst.stickers.push(sid);
+      } else if (run.stickerTray.length < 3) {
+        run.stickerTray.push(sid);
+      } else {
+        run.gold += 1;
+      }
+    });
+
+    if (anchorLoc && anchorLoc.type === "board") {
+      run.board[anchorLoc.z][anchorLoc.c] = holoInst;
+    } else {
+      run.hand.push(holoInst);
+    }
+
+    queueHoloTraitSelection(run, holoInst);
+    if (meta) {
+      recordBinder(meta, holoInst, false);
+      saveMeta(meta);
+    }
+  }
+
+  function queueHoloTraitSelection(run, holoInst) {
+    const def = cardDef(holoInst.id);
+    const otherFactions = ["goo", "clockwork", "dicefolk", "spirit", "dragon", "sweet", "dino", "arcade"]
+      .filter(f => f !== def.faction);
+    const pickedFacs = shuffleWithRun(run, otherFactions).slice(0, 3);
+    const traitChoices = pickedFacs.map(fac => {
+      const facTraits = window.DB.traits.filter(t => t.sourceFaction === fac);
+      return pickOne(run, facTraits).id;
+    });
+    run.pendingHoloQueue.push({
+      unitUid: holoInst.uid,
+      cardId: holoInst.id,
+      choices: traitChoices
+    });
+  }
+
+  function chooseHoloTrait(run, meta, traitId) {
+    const cur = run.pendingHoloQueue[0];
+    if (!cur || !cur.choices.includes(traitId)) return false;
+    const target = getAllOwnedMonsters(run).find(u => u.uid === cur.unitUid);
+    if (target) {
+      target.holoTraitId = traitId;
+      if (meta) {
+        recordBinder(meta, target, false);
+        saveMeta(meta);
+      }
+    }
+    run.pendingHoloQueue.shift();
+    if (run.pendingHoloQueue.length === 0) {
+      run.phase = "prep";
+    }
+    saveRun(run);
+    return true;
+  }
+
+  function checkDragonEggHatch(u) {
+    if (u.id === "drg_06" && (u.eggProgress || 0) >= 3) {
+      // Transform permBonusP so its total Power becomes >= 85 and gains SHIELD!
+      const def = cardDef("drg_06");
+      const curBase = u.isHolo ? def.holoBasePower : def.basePower;
+      u.permBonusP = Math.max(u.permBonusP || 0, 85 - curBase);
+      if (!u.extraKeywords.includes("SHIELD")) u.extraKeywords.push("SHIELD");
+      u._hatched = true;
+    }
+  }
+
+  function addSpiritSoulAbsorb(run, count) {
+    // spi_08 absorbs up to +12 P per stage prep from sold/unpicked cards
+    getAllOwnedMonsters(run).forEach(u => {
+      if (u.id === "spi_08") {
+        const curCap = u._spi08StageGain || 0;
+        const add = Math.min(12 - curCap, count * 3);
+        if (add > 0) {
+          u._spi08StageGain = curCap + add;
+          u.permBonusP = (u.permBonusP || 0) + add;
+        }
+      }
+    });
+  }
+
+  function getSellValue(item) {
+    if (!item) return 0;
+    if (item.kind === "sticker") return 1;
+    if (item.kind === "snack" || item.kind === "pack" || item.kind === "ticket") return 0;
+    const cnt = item.count || 1;
+    let base = item.isHolo ? 2 : (1 * cnt);
+    if (item.id === "neu_01") base += 1 * cnt;
+    base += (item.stickers || []).length;
+    base += (item.bountyGold || 0);
+    return base;
+  }
+
+  function buyShelfPack(run, slotIdx) {
+    const offer = run.shelf[slotIdx];
+    if (!offer) return { ok: false, msg: "此貨架已售罄" };
+    const price = adjustOfferPrice(run, offer);
+    if (run.gold < price) return { ok: false, msg: "打工錢不足！" };
+
+    run.gold -= price;
+    run.firstPackBoughtThisStage = true;
+    run.shelf[slotIdx] = null;
+
+    // neu_26 Ultimate Shapeshifter gains +16 P & +1.2 M whenever buying any pack!
+    getAllOwnedMonsters(run).forEach(u => {
+      if (u.id === "neu_26") {
+        u.permBonusP = (u.permBonusP || 0) + 16;
+        u.permBonusM = (u.permBonusM || 0) + 1.2;
+      }
+    });
+
+    if (run.collectorId === "col_09" && !run.minaAwakened && run.gold >= 30) {
+      awakenMina(run);
+    }
+
+    openPackOffer(run, offer, false);
+    return { ok: true };
+  }
+
+  function awakenMina(run) {
+    if (run.minaAwakened) return;
+    run.minaAwakened = true;
+    const facs = ["goo", "clockwork", "dicefolk", "spirit", "dragon", "sweet", "dino", "arcade"];
+    const fac = pickOne(run, facs);
+    const fm = FACTION_META[fac];
+    if (run.hand.length < getHandCap(run)) {
+      run.hand.push(makeSealedPackItem(run, {
+        kind: "monster_pack",
+        subType: "faction",
+        faction: fac,
+        k: 3,
+        m: 0,
+        title: `👑 千金覺醒・${fm.name}大包`,
+        subtitle: "7 選 3 · 30 金任務免費獎勵！",
+        art: `packs/${fm.packId}.webp`,
+        cardCount: 7,
+        pickCount: 3,
+        price: 0
+      }));
+    }
+  }
+
+  function getRefreshCost(run) {
+    const freeCount = getAllOwnedMonsters(run).some(u => u.id === "neu_16") ? 2 : 1;
+    return Math.max(0, run.refreshCount - (freeCount - 1));
+  }
+
+  function refreshShelf(run) {
+    const cost = getRefreshCost(run);
+    if (run.gold < cost) return { ok: false, msg: "打工錢不足以刷新貨架" };
+    run.gold -= cost;
+    run.refreshCount++;
+    run.packsAndRefreshesTotal++;
+    generateShelf(run);
+    saveRun(run);
+    return { ok: true };
+  }
+
+  // Apply sticker from stickerTray[trayIdx] onto target monster instance
+  function applyStickerToUnit(run, trayIdx, targetUnit) {
+    const sid = run.stickerTray[trayIdx];
+    if (!sid || !targetUnit || targetUnit.kind !== "monster") return { ok: false, msg: "目標無效" };
+    if (targetUnit.glitchId === "G1") return { ok: false, msg: "錯印雙倍核無法黏貼貼紙！" };
+
+    const sDef = window.DB.stickersMap[sid];
+    const maxCap = getStickerSlotCap(run, targetUnit);
+    if (!sDef.stackable && targetUnit.stickers.includes(sid)) {
+      return { ok: false, msg: "此貼紙效果不可重複疊貼同一隻怪！" };
+    }
+    if (targetUnit.stickers.length >= maxCap) {
+      return { ok: false, msg: `貼紙槽已滿（上限 ${maxCap} 格）！` };
+    }
+
+    run.stickerTray.splice(trayIdx, 1);
+    targetUnit.stickers.push(sid);
+    run.stickersAppliedThisPrep = true;
+
+    // Clockwork permanent sticker triggers (clk_07, clk_09)
+    if (targetUnit.id === "clk_07") {
+      targetUnit.permBonusP = (targetUnit.permBonusP || 0) + 14;
+      targetUnit.permCdMult = (targetUnit.permCdMult || 1) * 0.92;
+    }
+    ["showcase", "stage", "backstage"].forEach(z => {
+      run.board[z].forEach(u => {
+        if (u && (cardDef(u.id).faction === "clockwork" || u.id === "neu_07" || u.id === "neu_26")) {
+          const has09 = getAllBoardUnits(run).filter(x => x.u.id === "clk_09").length;
+          if (has09 > 0) {
+            u.permBonusP = (u.permBonusP || 0) + 10 * has09;
+            u.permBonusM = (u.permBonusM || 0) + 0.25 * has09;
+          }
+        }
+      });
+    });
+
+    saveRun(run);
+    return { ok: true };
+  }
+
+  // Feed permanent snack in hand[handIdx] to target monster
+  function feedSnackToUnit(run, handIdx, targetUnit) {
+    const sn = run.hand[handIdx];
+    if (!sn || sn.kind !== "snack" || !targetUnit || targetUnit.kind !== "monster") {
+      return { ok: false, msg: "無效的餵食目標" };
+    }
+
+    let mult = 1.0;
+    if (getAllOwnedMonsters(run).some(u => u.id === "swt_15")) mult *= 2.0;
+    if (targetUnit.id === "swt_02") mult *= 1.5;
+    if (targetUnit.isHolo && targetUnit.holoTraitId === "ht_swt_1") mult *= 2.0;
+    if (run.collectorId === "col_04") {
+      const L = (run.modifiers || []).includes("mod_03") ? 2 : 0;
+      if (nextRng(run) < Math.min(0.95, 0.50 + 0.10 * L)) mult *= 2.0;
+    }
+
+    const gainP = Math.round(sn.addP * mult);
+    const gainM = (sn.addM || 0) * mult;
+
+    targetUnit.permBonusP = (targetUnit.permBonusP || 0) + gainP;
+    targetUnit.permBonusM = (targetUnit.permBonusM || 0) + gainM;
+    if (sn.cdMult && sn.cdMult < 1) targetUnit.permCdMult = (targetUnit.permCdMult || 1) * sn.cdMult;
+    targetUnit.snacksEaten = (targetUnit.snacksEaten || 0) + 1;
+
+    run.hand.splice(handIdx, 1);
+    run.snacksUsedTotal++;
+    run.snacksUsedThisPrep++;
+
+    // swt_07 share 50% to left neighbor if on board
+    ["showcase", "stage", "backstage"].forEach(z => {
+      for (let c = 1; c < 3; c++) {
+        if (run.board[z][c] === targetUnit && targetUnit.id === "swt_07" && run.board[z][c - 1]) {
+          run.board[z][c - 1].permBonusP = (run.board[z][c - 1].permBonusP || 0) + Math.round(gainP * 0.5);
+        }
+      }
+    });
+
+    // swt_10 & ht_swt_2 permanent snack synergy
+    getAllBoardUnits(run).forEach(({ u }) => {
+      if (u.id === "swt_10") {
+        getAllBoardUnits(run).forEach(({ u: su }) => {
+          if (cardDef(su.id).faction === "sweet" || su.id === "neu_07" || su.id === "neu_26") {
+            su.permBonusP = (su.permBonusP || 0) + 6;
+          }
+        });
+      }
+      if (u.isHolo && u.holoTraitId === "ht_swt_2") {
+        getAllBoardUnits(run).forEach(({ u: tu }) => { tu.permBonusP = (tu.permBonusP || 0) + 4; });
+      }
+    });
+
+    saveRun(run);
+    return { ok: true, gainP };
+  }
+
+  // Use Holo Evolution Ticket on a non-holo monster
+  function useHoloTicketOnUnit(run, meta, handTicketIdx, targetUnit) {
+    const tk = run.hand[handTicketIdx];
+    if (!tk || tk.kind !== "ticket" || !targetUnit || targetUnit.kind !== "monster") {
+      return { ok: false, msg: "請選擇一隻非閃卡怪獸" };
+    }
+    if (targetUnit.isHolo) return { ok: false, msg: "該怪獸已經是 ✨ 閃卡！" };
+
+    run.hand.splice(handTicketIdx, 1);
+    targetUnit.isHolo = true;
+    targetUnit.count = 1;
+    queueHoloTraitSelection(run, targetUnit);
+    if (meta) {
+      recordBinder(meta, targetUnit, false);
+      saveMeta(meta);
+    }
+    run.phase = "holo_choice";
+    saveRun(run);
+    return { ok: true };
+  }
+
+  function sellItem(run, loc) {
+    let removed = null;
+    if (loc.area === "board") {
+      removed = run.board[loc.zone][loc.col];
+      if (!removed) return { ok: false };
+      run.board[loc.zone][loc.col] = null;
+    } else if (loc.area === "hand") {
+      const it = run.hand[loc.index];
+      if (!it || (it.kind !== "monster")) return { ok: false, msg: "消耗品與未拆卡包不可販售" };
+      removed = it;
+      run.hand.splice(loc.index, 1);
+    } else if (loc.area === "sticker") {
+      const sid = run.stickerTray[loc.index];
+      if (!sid) return { ok: false };
+      run.stickerTray.splice(loc.index, 1);
+      run.gold += 1;
+      saveRun(run);
+      return { ok: true, goldGained: 1 };
+    }
+
+    if (!removed) return { ok: false };
+    const val = getSellValue(removed);
+    run.gold += val;
+    addSpiritSoulAbsorb(run, removed.count || 1);
+
+    // On-sell triggers: clk_01 -> free 1* sticker, swt_01 -> free fruit candy
+    const cnt = removed.count || 1;
+    if (removed.id === "clk_01") {
+      for (let i = 0; i < cnt; i++) {
+        if (run.stickerTray.length < 3) {
+          const s1 = pickOne(run, window.DB.stickers.filter(s => s.tier === 1));
+          if (s1) run.stickerTray.push(s1.id);
+        }
+      }
+    }
+    if (removed.id === "swt_01") {
+      for (let i = 0; i < cnt; i++) {
+        if (run.hand.length < getHandCap(run)) run.hand.push(makeSnackItem(run, SNACK_CATALOG[0], 0));
+      }
+    }
+
+    if (run.collectorId === "col_09" && !run.minaAwakened && run.gold >= 30) awakenMina(run);
+    saveRun(run);
+    return { ok: true, goldGained: val };
+  }
+
+  // Collector Prep Active Skills (col_05, col_06, col_07, col_08, col_11, col_12)
+  function useCollectorPrepSkill(run, meta, targetArg) {
+    const cid = run.collectorId;
+    if (cid === "col_05") {
+      if (run.prepSkillUsed) return { ok: false, msg: "本關整備已使用過貼紙剝離" };
+      if (run.gold < 1) return { ok: false, msg: "需要 1 金" };
+      if (run.stickerTray.length >= 3) return { ok: false, msg: "貼紙暫存欄已滿（3/3）！" };
+      const u = targetArg && targetArg.unit;
+      if (!u || !u.stickers || !u.stickers.length) return { ok: false, msg: "請先點選一隻貼有貼紙的怪獸！" };
+      run.gold -= 1;
+      run.prepSkillUsed = true;
+      const popped = u.stickers.pop();
+      run.stickerTray.push(popped);
+      saveRun(run);
+      return { ok: true, msg: "🏷️ 已無損撕下貼紙退回暫存欄！" };
+    }
+    if (cid === "col_06") {
+      if (run.prepSkillUsed) return { ok: false, msg: "本關已使用過 X 光透視眼" };
+      const slot = targetArg != null ? targetArg.slot : run.shelf.findIndex(x => x && x.kind === "monster_pack");
+      const offer = run.shelf[slot];
+      if (!offer || offer.kind !== "monster_pack") return { ok: false, msg: "貨架上沒有可透視的怪物卡包" };
+      offer._preRolled = rollMonsterCardsForOffer(run, offer);
+      const best = [...offer._preRolled.items].sort((a, b) => cardDef(b.id).tier - cardDef(a.id).tier)[0];
+      offer.peekedCard = `${"★".repeat(cardDef(best.id).tier)} ${cardDef(best.id).name}`;
+      run.prepSkillUsed = true;
+      saveRun(run);
+      return { ok: true, msg: `🕵️ 透視結果：包內最高星為【${offer.peekedCard}】！` };
+    }
+    if (cid === "col_07") {
+      if (run.prepSkillUsed) return { ok: false, msg: "本關已使用過免費升規" };
+      if (run.gold < 2) return { ok: false, msg: "需要 2 金發動升規" };
+      const slot = targetArg != null ? targetArg.slot : run.shelf.findIndex(x => x && x.kind === "monster_pack" && (x.k || 1) < 3);
+      const offer = run.shelf[slot];
+      if (!offer || offer.kind !== "monster_pack" || (offer.k || 1) >= 3) {
+        return { ok: false, msg: "請選擇貨架上一包小包或中包怪物卡包" };
+      }
+      run.gold -= 2;
+      run.prepSkillUsed = true;
+      offer.k = (offer.k || 1) + 1;
+      offer.cardCount = 2 * offer.k + 1;
+      offer.pickCount = offer.k;
+      const sz = { 2: "中包", 3: "大包" }[offer.k];
+      offer.title = offer.title.replace(/小包|中包/, sz) + "⬆️";
+      offer.subtitle = `${offer.cardCount} 選 ${offer.pickCount} · 升規原價！`;
+      saveRun(run);
+      return { ok: true, msg: `📦 卡包已原地升級為 ${offer.cardCount} 選 ${offer.pickCount}（維持原價）！` };
+    }
+    if (cid === "col_08") {
+      if (run.prepSkillUsed) return { ok: false, msg: "本關已簽署過對賭協議" };
+      run.prepSkillUsed = true;
+      run.nextQuotaWagerMult = 1.35;
+      run.gold += 4;
+      saveRun(run);
+      return { ok: true, msg: "🩸 對賭生效！立刻預支 +4 金，下一間店目標分數 +35%！" };
+    }
+    if (cid === "col_11") {
+      if (run.linnaCopyUsed) return { ok: false, msg: "完美複印整局限用 1 次（已使用）" };
+      const u = targetArg && targetArg.unit;
+      if (!u || u.kind !== "monster" || u.isHolo || cardDef(u.id).tier >= 5) {
+        return { ok: false, msg: "請先點選場上或手牌 1 隻 1★～4★ 非閃卡怪獸！" };
+      }
+      run.linnaCopyUsed = true;
+      const copy = makeMonsterInstance(run, u.id);
+      deliverMonsterToPlayer(run, copy);
+      checkAllTriples(run, meta);
+      if (run.pendingHoloQueue.length > 0) run.phase = "holo_choice";
+      saveRun(run);
+      return { ok: true, msg: `🧬 已完美複印 1 張【${cardDef(u.id).name}】！` };
+    }
+    if (cid === "col_12") {
+      if (run.dahaoSweepUsed) return { ok: false, msg: "貨架全包整局限用 1 次（已使用）" };
+      if (run.stageIndex < 3) return { ok: false, msg: "第 2 章（Stage 2-1）起才可發動貨架全包！" };
+      const avail = run.shelf.filter(Boolean);
+      if (!avail.length) return { ok: false, msg: "目前貨架空無一物，請先刷新！" };
+      run.dahaoSweepUsed = true;
+      let swept = 0;
+      for (let i = 0; i < 3; i++) {
+        const off = run.shelf[i];
+        if (!off) continue;
+        run.shelf[i] = null;
+        const onePick = { ...off, pickCount: 1, price: 0 };
+        if (run.hand.length < getHandCap(run)) {
+          run.hand.push(makeSealedPackItem(run, onePick));
+          swept++;
+        }
+      }
+      saveRun(run);
+      return { ok: true, msg: `🛒 土豪包場！免費掃入 ${swept} 包卡包進手牌（隨時可點開揀選）！` };
+    }
+    return { ok: false, msg: "此收藏師無店外主動技能" };
+  }
+
+  function getActiveBossBlindsForStage(run, stg) {
+    const list = [];
+    if (stg.hasBossBlind) {
+      const ids = run.anteBossBlinds[stg.ante] || ["boss_01"];
+      ids.forEach(id => { if (window.DB.bossMap[id]) list.push(window.DB.bossMap[id]); });
+    } else if (stg.shopSize === "medium" && (run.stakeLevel || 1) >= 5) {
+      // Stake 5+: Medium shops get 1 Ante-1 boss rule
+      const pool = window.DB.bossBlinds.filter(b => b.minAnte === 1);
+      const id = pool[(run.seedInt + run.stageIndex) % pool.length].id;
+      list.push(window.DB.bossMap[id]);
+    }
+    return list;
+  }
+
+  // Conclude shift when ShiftSession finishes!
+  function settleShiftEnd(run, meta, session) {
+    run.totalElapsedShiftSec = (run.totalElapsedShiftSec || 0) + session.elapsed;
+    if (session.score > (run.peakSingleShopScore || 0)) {
+      run.peakSingleShopScore = Math.round(session.score);
+    }
+
+    if (!session.won) {
+      run.phase = "game_over";
+      meta.totalRuns = (meta.totalRuns || 0) + 1;
+      if (run.peakSingleShopScore > (meta.bestScore || 0)) meta.bestScore = run.peakSingleShopScore;
+      saveMeta(meta);
+      saveRun(null);
+      return;
+    }
+
+    const stg = session.stage;
+    // 1. Wage calculation
+    let baseWage = stg.baseWage;
+    if ((run.modifiers || []).includes("mod_07")) baseWage += 3;
+
+    const remainRatio = Math.max(0, session.timeRemaining) / Math.max(1, session.durationLimit);
+    let maxTB = stg.maxTimeBonus || 4;
+    if ((run.stakeLevel || 1) >= 2 && stg.shopSize === "small") maxTB = Math.min(maxTB, 3);
+    const timeBonus = Math.min(maxTB, Math.floor((remainRatio + 0.0001) / 0.20));
+
+    const interestCap = getMaxInterest(run);
+    const interest = Math.min(interestCap, Math.floor((run.gold || 0) / 10));
+
+    let sideGold = session.sideHustleGold || 0;
+    // Hand passive gold: neu_05 (max 2 copies)
+    let neu05Used = 0;
+    run.hand.forEach(h => {
+      if (h && h.kind === "monster" && h.id === "neu_05" && neu05Used < 2) {
+        const cnt = Math.min(2 - neu05Used, h.count || 1);
+        neu05Used += cnt;
+        sideGold += h.isHolo ? 2 : (1 * cnt);
+      }
+    });
+
+    // 2. SHIFT_END permanent board abilities (x2 if neu_20 on board!)
+    const boardUnits = getAllBoardUnits(run);
+    const hasDoubleMirror = boardUnits.some(x => x.u.id === "neu_20" && !window.Engine.hasSticker(x.u, "SILENCE"));
+    const endRepeats = hasDoubleMirror ? 2 : 1;
+    const shiftLogs = [];
+
+    for (let rep = 0; rep < endRepeats; rep++) {
+      boardUnits.forEach(({ u, z, col }) => {
+        if (window.Engine.hasSticker(u, "SILENCE")) return;
+
+        // Holo SHIFT_END traits
+        if (u.isHolo && u.holoTraitId === "ht_goo_2") {
+          const idx = findRightmostHandMonsterIndex(run);
+          if (idx >= 0) {
+            const victim = run.hand.splice(idx, 1)[0];
+            const vp = window.Engine.previewUnitStats(victim, run).power;
+            u.permBonusP = (u.permBonusP || 0) + vp;
+            shiftLogs.push(`✨ ${cardDef(u.id).name} 吞噬替補怪永久 +${vp} 產能！`);
+          }
+        }
+        if (u.isHolo && u.holoTraitId === "ht_drg_2" && session.rollProb(0.50)) {
+          if (run.hand.length < getHandCap(run)) run.hand.push(makeSealedPackItem(run, buildMiniPackOffer(run)));
+        }
+        if (u.isHolo && u.holoTraitId === "ht_swt_1") {
+          if (run.hand.length < getHandCap(run)) run.hand.push(makeSnackItem(run, SNACK_CATALOG[6], 0));
+        }
+
+        switch (u.id) {
+          case "goo_02": {
+            const minP = Math.min(...boardUnits.map(b => window.Engine.previewUnitStats(b.u, run).power));
+            if (window.Engine.previewUnitStats(u, run).power <= minP) u.permBonusP = (u.permBonusP || 0) + 6;
+            break;
+          }
+          case "goo_05": {
+            const idx = findRightmostHandMonsterIndex(run);
+            if (idx >= 0) {
+              const victim = run.hand.splice(idx, 1)[0];
+              const vp = Math.max(4, Math.round(window.Engine.previewUnitStats(victim, run).power * 0.5));
+              u.permBonusP = (u.permBonusP || 0) + vp;
+              if (victim.stickers && victim.stickers[0] && nextRng(run) < 0.5 && u.stickers.length < getStickerSlotCap(run, u)) {
+                if (!u.stickers.includes(victim.stickers[0])) u.stickers.push(victim.stickers[0]);
+              }
+              shiftLogs.push(`🟢 貪吃軟泥吞噬替補怪永久 +${vp} 產能！`);
+            }
+            break;
+          }
+          case "goo_18": {
+            const cands = boardUnits.map(b => b.u).filter(x => !window.Engine.hasKeyword(x, "SPLIT"));
+            const pick = pickOne(run, cands);
+            if (pick) {
+              pick.extraKeywords.push("SPLIT");
+              shiftLogs.push(`🌌 宇宙果凍母艦賦予【${cardDef(pick.id).name}】永久分身連跳！`);
+            }
+            break;
+          }
+          case "clk_06": {
+            const cands = shuffleWithRun(run, boardUnits.map(b => b.u).filter(x => x.stickers.length > 0)).slice(0, 2);
+            cands.forEach(x => { x.permBonusP = (x.permBonusP || 0) + 7; });
+            break;
+          }
+          case "clk_15":
+            if (run.stickersAppliedThisPrep && run.stickerTray.length < 3) {
+              const s2 = pickOne(run, window.DB.stickers.filter(s => s.tier === 2));
+              if (s2) run.stickerTray.push(s2.id);
+            }
+            break;
+          case "clk_17":
+            if (run.stickerTray.length < 3) {
+              const s = pickOne(run, window.DB.stickers.filter(st => st.tier >= 2));
+              if (s) run.stickerTray.push(s.id);
+            }
+            u.permBonusP = (u.permBonusP || 0) + 18 * u.stickers.length;
+            break;
+          case "dic_07": {
+            const pick = nextRng(run) < 0.5 ? u : (run.board[z][col + 1] || run.board[z][col - 1] || u);
+            pick.permBonusP = (pick.permBonusP || 0) + 12;
+            if (session.rollProb(0.35)) sideGold += 1;
+            break;
+          }
+          case "dic_10":
+            if (session.rollProb(0.35) && run.hand.length < getHandCap(run)) {
+              run.hand.push(makeSealedPackItem(run, buildMiniPackOffer(run)));
+            }
+            break;
+          case "spi_07":
+            if ((run.burnoutsThisShop || 0) >= 6 && run.hand.length < getHandCap(run)) {
+              const ghost = pickOne(run, window.DB.cards.filter(c => c.tier === 1));
+              if (ghost) run.hand.push(makeMonsterInstance(run, ghost.id));
+            }
+            break;
+          case "drg_05": {
+            const packsCnt = Math.min(3, run.hand.filter(h => h && h.kind === "pack").length);
+            if (packsCnt > 0) {
+              shuffleWithRun(run, boardUnits.map(b => b.u)).slice(0, 2).forEach(x => {
+                x.permBonusP = (x.permBonusP || 0) + 8 * packsCnt;
+              });
+            }
+            break;
+          }
+          case "drg_06":
+            u.eggProgress = (u.eggProgress || 0) + 2;
+            checkDragonEggHatch(u);
+            if (u._hatched) shiftLogs.push("🔥 燙金龍蛋破殼孵化為 85 產能穩壓幻彩飛龍！");
+            break;
+          case "drg_08":
+            boardUnits.forEach(({ u: x }) => {
+              if (x.isHolo || x.glitchId || x.stickers.length > 0) x.permBonusP = (x.permBonusP || 0) + 9;
+            });
+            break;
+          case "drg_13":
+            if (run.hand.length < getHandCap(run)) run.hand.push(makeSealedPackItem(run, buildMiniPackOffer(run)));
+            break;
+          case "swt_04":
+            if (run.snacksUsedThisPrep > 0) u.permBonusP = (u.permBonusP || 0) + 8;
+            break;
+          case "swt_05":
+            if (run.hand.length < getHandCap(run)) run.hand.push(makeSnackItem(run, SNACK_CATALOG[1], 0));
+            break;
+          case "swt_09":
+            if (run.hand.length < getHandCap(run)) {
+              const extra = Math.floor((run.snacksUsedTotal || 0) / 4) * 5;
+              run.hand.push(makeSnackItem(run, SNACK_CATALOG[4], extra));
+            }
+            break;
+          case "swt_13":
+            if (run.hand.length < getHandCap(run)) run.hand.push(makeSnackItem(run, SNACK_CATALOG[5], 0));
+            break;
+          case "swt_16":
+            boardUnits.forEach(({ u: x }) => { x.permBonusP = (x.permBonusP || 0) + 12; });
+            shiftLogs.push("🍬 糖果大王請客：全場怪獸永久 +12 產能！");
+            break;
+          case "swt_18":
+            if (rep === 0 && run.hand.length < getHandCap(run)) run.hand.push(makeSnackItem(run, SNACK_CATALOG[6], 0));
+            break;
+          case "din_07":
+            boardUnits.forEach(({ u: x }) => {
+              if (cardDef(x.id).cooldownSec >= 2.5) x.permBonusP = (x.permBonusP || 0) + 12;
+            });
+            break;
+          case "arc_18":
+            if (session.rollProb(0.30) && run.hand.length < getHandCap(run)) {
+              run.hand.push(makeSealedPackItem(run, buildMiniPackOffer(run)));
+            }
+            break;
+          case "neu_02":
+            if (run.board[z][col + 1]) run.board[z][col + 1].permBonusP = (run.board[z][col + 1].permBonusP || 0) + 6;
+            break;
+          case "neu_03":
+            if (session.rollProb(0.35)) sideGold += 1;
+            break;
+          case "neu_09": {
+            const l = run.board[z][col - 1], r = run.board[z][col + 1];
+            if (l && r && cardDef(l.id).faction !== cardDef(r.id).faction) {
+              l.permBonusP = (l.permBonusP || 0) + 9;
+              r.permBonusP = (r.permBonusP || 0) + 9;
+            }
+            break;
+          }
+          case "neu_14":
+            if (session.milestoneCount >= 4 && session.rollProb(0.50) && run.stickerTray.length < 3) {
+              const st = pickOne(run, window.DB.stickers.filter(s => s.tier <= 3));
+              if (st) run.stickerTray.push(st.id);
+            }
+            break;
+          case "neu_17": {
+            const facs = new Set(boardUnits.map(b => cardDef(b.u.id).faction).filter(f => f !== "neutral"));
+            u.permBonusP = (u.permBonusP || 0) + facs.size * 4;
+            break;
+          }
+          case "neu_23": {
+            boardUnits.forEach(({ u: x }) => { x.permBonusP = (x.permBonusP || 0) + 8; });
+            break;
+          }
+          case "neu_24":
+            if (run.hand.length < getHandCap(run)) run.hand.push(makeSealedPackItem(run, buildGeneralOffer(2, stg.stageId)));
+            if (run.stickerTray.length < 3) {
+              const st = pickOne(run, window.DB.stickers.filter(s => s.tier >= 2 && s.tier <= 3));
+              if (st) run.stickerTray.push(st.id);
+            }
+            break;
+        }
+      });
+    }
+
+    // Glitch G4 shatter ATM (+6G) & G6 aging
+    ["showcase", "stage", "backstage"].forEach(z => {
+      for (let c = 0; c < 3; c++) {
+        const u = run.board[z][c];
+        if (!u) continue;
+        if (u.glitchId === "G4") {
+          sideGold += 6;
+          run.board[z][c] = null;
+          shiftLogs.push(`⚡ ${cardDef(u.id).name}（碎裂提款機）爆出 +6 金！`);
+        } else if (u.glitchId === "G6") {
+          u.stagesAged = (u.stagesAged || 0) + 1;
+        }
+      }
+    });
+
+    // Kai 15-milestone quest ticket
+    if (run.collectorId === "col_10" && !run.kaiTicketGranted && (run.totalMilestonesInRun || 0) >= 15) {
+      run.kaiTicketGranted = true;
+      if (run.hand.length < getHandCap(run)) {
+        run.hand.push(makeHoloTicketItem(run));
+        shiftLogs.push("🕹️ 阿凱達成 15 次里程碑擊破：獲得【奇蹟全息進化券】！");
+      }
+    }
+
+    // Boss shop clear bonus loot pack!
+    if (stg.hasBossBlind && run.hand.length < getHandCap(run)) {
+      run.hand.push(makeSealedPackItem(run, buildBossLootPackOffer()));
+      shiftLogs.push("🏆 攻克大型旗艦店：獲贈免費【業績大賞戰利品包】！");
+    }
+
+    const totalEarned = baseWage + timeBonus + interest + sideGold;
+    run.gold += totalEarned;
+    if (run.collectorId === "col_09" && !run.minaAwakened && run.gold >= 30) awakenMina(run);
+
+    // Achievements & Stage 3-3 Victory Check
+    if (stg.shopSize === "small" && session.elapsed <= 12.0) meta.achievements.speed_clockout = true;
+    if (session.score >= 1e12) meta.achievements.trillion_shift = true;
+
+    const justClearedMainCampaign = (run.stageIndex === 8); // Stage 3-3!
+    if (justClearedMainCampaign) {
+      meta.totalRuns = (meta.totalRuns || 0) + 1;
+      meta.totalWins = (meta.totalWins || 0) + 1;
+      if ((run.stakeLevel || 1) >= (meta.unlockedStake || 1) && run.stakeLevel < 8) {
+        meta.unlockedStake = run.stakeLevel + 1;
+      }
+      if (run.mode === "daily") {
+        if (!meta.bestDailyTimeSec || run.totalElapsedShiftSec < meta.bestDailyTimeSec) {
+          meta.bestDailyTimeSec = Math.round(run.totalElapsedShiftSec);
+        }
+      }
+      getAllBoardUnits(run).forEach(({ u }) => recordBinder(meta, u, true));
+    }
+    if (run.peakSingleShopScore > (meta.bestScore || 0)) meta.bestScore = run.peakSingleShopScore;
+    saveMeta(meta);
+
+    run.lastWageSummary = {
+      stageId: stg.stageId,
+      stageName: stg.name,
+      elapsedSec: Math.round(session.elapsed * 10) / 10,
+      limitSec: session.durationLimit,
+      score: Math.round(session.score),
+      targetScore: session.targetScore,
+      finalMult: Math.round(session.computeGlobalMult() * 10) / 10,
+      baseWage,
+      timeBonus,
+      interest,
+      sideGold,
+      totalEarned,
+      logs: shiftLogs,
+      isCampaignVictory: justClearedMainCampaign
+    };
+
+    run.phase = justClearedMainCampaign ? "victory" : "shift_summary";
+    saveRun(run);
+  }
+
+  function advanceToNextStagePrep(run) {
+    run.stageIndex++;
+    run.refreshCount = 0;
+    run.firstPackBoughtThisStage = false;
+    run.prepSkillUsed = false;
+    run.nextQuotaWagerMult = 1.0;
+    run.packsRippedThisPrep = 0;
+    run.snacksUsedThisPrep = 0;
+    run.stickersAppliedThisPrep = false;
+    run.burnoutsThisShop = 0;
+    getAllOwnedMonsters(run).forEach(u => { u._spi08StageGain = 0; });
+
+    const nextStg = getStageConfig(run.stageIndex);
+    // Collector col_04 Xiaobu gets free surprise candy on X-1 and X-3 stages
+    if (run.collectorId === "col_04" && (nextStg.shopSize === "small" || nextStg.shopSize === "large_boss")) {
+      if (run.hand.length < getHandCap(run)) {
+        run.hand.push(makeSnackItem(run, { id: "snk_surp", name: "驚喜軟糖", icon: "🍬", addP: 8, addM: 0.15, cdMult: 1, desc: "永久 +8 產能、+0.15 Mult" }));
+      }
+    }
+    if ((run.modifiers || []).includes("mod_08") && run.hand.length < getHandCap(run)) {
+      run.hand.push(makeSealedPackItem(run, buildMiniPackOffer(run)));
+    }
+
+    generateShelf(run);
+    run.phase = "prep";
+    saveRun(run);
+  }
+
+  function findRightmostHandMonsterIndex(run) {
+    for (let i = run.hand.length - 1; i >= 0; i--) {
+      if (run.hand[i] && run.hand[i].kind === "monster") return i;
+    }
+    return -1;
+  }
+
+  window.Game = {
+    FACTION_META,
+    STAKES,
+    GLITCH_DEFS,
+    SNACK_CATALOG,
+    initDBLookups,
+    loadMeta,
+    saveMeta,
+    loadRun,
+    saveRun,
+    getStageConfig,
+    getHandCap,
+    getStickerSlotCap,
+    getMaxInterest,
+    getDailySeedInfo,
+    createRunDraft,
+    selectCollectorAndStart,
+    adjustOfferPrice,
+    getRefreshCost,
+    refreshShelf,
+    buyShelfPack,
+    openPackOffer,
+    popActivePack,
+    storeActivePackSealed,
+    confirmPackPicks,
+    applyStickerToUnit,
+    feedSnackToUnit,
+    useHoloTicketOnUnit,
+    sellItem,
+    getSellValue,
+    useCollectorPrepSkill,
+    getActiveBossBlindsForStage,
+    settleShiftEnd,
+    advanceToNextStagePrep,
+    checkAllTriples,
+    chooseHoloTrait,
+    makeMonsterInstance
+  };
+})();

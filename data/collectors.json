@@ -1,0 +1,128 @@
+{
+  "schemaVersion": "5.0.0",
+  "totalCollectors": 12,
+  "selectionRule": "choose_1_of_3",
+  "defaultInterestCap": 5,
+  "collectors": [
+    {
+      "id": "col_01",
+      "name": "小楓",
+      "title": "剪刀手開包狂",
+      "abilityType": "passive",
+      "abilityName": "手起刀落",
+      "cost": null,
+      "effect": "你每累計撕開 3 包卡包，下 1 包怪物卡包額外多開出 1 張牌，且可額外多揀選 1 張！",
+      "starterPack": "迎新體驗包（3 張隨機 1★ 怪，3 選 2）"
+    },
+    {
+      "id": "col_02",
+      "name": "露比",
+      "title": "扭蛋機大獎王",
+      "abilityType": "passive",
+      "abilityName": "歐皇氣場",
+      "cost": null,
+      "effect": "全場天生幸運 +1；每次撕開卡包有 25% 機率觸發歐氣爆發，使該包至少 1 張牌升級為預裝貼紙改裝卡或異變卡。",
+      "starterPack": "幸運試手氣包（3 張 3 選 1，50% 提前開出 2★ 怪）"
+    },
+    {
+      "id": "col_03",
+      "name": "小夜",
+      "title": "地下室怪談迷",
+      "abilityType": "passive",
+      "abilityName": "靈魂迴響",
+      "cost": null,
+      "effect": "營業期間，每當場上觸發第 1 次及每滿 4 次「燃盡謝幕／分身連跳」時，效果額外觸發 1 次並使本場全局 +3 Mult。",
+      "starterPack": "塵封舊卡包（必含至少 1 張帶謝幕或分身的 1★ 怪，3 選 2）"
+    },
+    {
+      "id": "col_04",
+      "name": "小布",
+      "title": "柑仔店甜點師",
+      "abilityType": "passive",
+      "abilityName": "加糖加量",
+      "cost": null,
+      "effect": "每逢進入小店（X-1）與大店（X-3）整備時，免費獲得 1 顆「驚喜軟糖（永久產能 +8、蓄能 +2）」；餵食永久零食時 50%（受幸運加成）效果翻倍。",
+      "starterPack": "點心試吃包（2 張 1★ 怪 + 1 顆永久 +6 產能水果糖）"
+    },
+    {
+      "id": "col_05",
+      "name": "阿哲",
+      "title": "潮玩改裝達人",
+      "abilityType": "prep_active",
+      "abilityName": "無損剝離",
+      "cost": { "type": "gold", "amount": 1, "limit": "once_per_stage_prep" },
+      "effect": "店外整備限 1 次（1 金）：將任一怪獸身上的 1 張貼紙無損撕下退回貼紙欄。常駐附贈：怪獸每貼 1 張貼紙，基礎產能 +20% 且冷卻縮短 5%。",
+      "starterPack": "基礎改裝組（2 張 1★ 怪 + 1 張隨機 1★ 貼紙）"
+    },
+    {
+      "id": "col_06",
+      "name": "老陳",
+      "title": "二手櫃獵人",
+      "abilityType": "prep_active",
+      "abilityName": "X 光透視眼",
+      "cost": { "type": "gold", "amount": 0, "limit": "once_per_stage_prep" },
+      "effect": "店外整備限 1 次（0 金）：偷看貨架上 1 包卡包內最高星的那 1 張卡再決定是否購買。常駐附贈：每關購買的第 1 包卡包折價 -1 金（最低 2 金）。",
+      "starterPack": "二手精選包（保底 2 張同名 1★ 怪 + 1 張隨機怪，3 選 2）"
+    },
+    {
+      "id": "col_07",
+      "name": "班尼",
+      "title": "卡包膨脹師",
+      "abilityType": "prep_active",
+      "abilityName": "免費升規",
+      "cost": { "type": "gold", "amount": 2, "limit": "once_per_stage_prep" },
+      "effect": "店外整備限 1 次（2 金）：指定貨架上 1 包怪物卡包原地升 1 階（小包→中包，或中包→大包），售價維持原價不變！",
+      "starterPack": "試裝小包（3 張隨機 1★ 怪，3 選 1 + 額外 2 金）"
+    },
+    {
+      "id": "col_08",
+      "name": "維克",
+      "title": "午夜地下莊家",
+      "abilityType": "prep_active",
+      "abilityName": "業績對賭預支",
+      "cost": { "type": "quota_wager", "quotaMultiplier": 1.35, "limit": "once_per_stage_prep" },
+      "effect": "店外整備限 1 次：簽下高壓對賭——使下一間店的目標分數提高 +35%，但當場立刻預支獲得 +4 金打工錢！",
+      "starterPack": "籌碼起始包（3 張隨機 1★ 怪，3 選 1 + 額外 3 金）"
+    },
+    {
+      "id": "col_09",
+      "name": "米娜",
+      "title": "店長千金",
+      "abilityType": "quest_and_shift_button",
+      "abilityName": "原盒投資＆千金撒幣",
+      "cost": { "type": "quest", "condition": "reach_30_gold", "shiftButtonLimit": "once_per_shop" },
+      "effect": "手牌上限 +1（11 張），存款利息上限提升至 +8 金。手頭現金曾達 30 金立刻覺醒：免費獲贈 1 包自選單族大包（7選3），並解鎖營業按鈕「千金撒幣（每店 1 次：全場三區立刻無冷卻連跳 1 輪）」。",
+      "starterPack": "黃金預約券（1 包未拆一般小包 + 額外 3 金）"
+    },
+    {
+      "id": "col_10",
+      "name": "阿凱",
+      "title": "街機廳高分王",
+      "abilityType": "shift_emergency_button",
+      "abilityName": "投幣超頻（INSERT COIN）",
+      "cost": { "type": "free", "limit": "once_per_shop" },
+      "effect": "營業緊急鈕（每店限按 1 次）：全場三區怪獸在接下來 8 秒內冷卻速度 ×2.5！任務附贈：本局累計達成 15 次「里程碑擊破」後，免費獲得 1 張「全息進化券」。",
+      "starterPack": "首刷卡匣包（必含 1 張像素街機 1★ 怪，3 選 2）"
+    },
+    {
+      "id": "col_11",
+      "name": "琳娜",
+      "title": "彩色影印少女",
+      "abilityType": "shift_and_run_once",
+      "abilityName": "全息殘影＆完美複印",
+      "cost": { "type": "free", "shiftLimit": "once_per_shop", "prepLimit": "once_per_run" },
+      "effect": "營業緊急鈕（每店限 1 次）：使櫥窗區產能最高的 1 隻怪獸立刻連續觸發 3 次得分跳動。店外大招（整局限 1 次）：指定場上或手牌 1 隻 1★～4★ 非閃卡怪，免費複製 1 張同名普通卡進手牌！",
+      "starterPack": "雙拼體驗包（3 張隨機 1★ 怪，3 選 2）"
+    },
+    {
+      "id": "col_12",
+      "name": "大豪",
+      "title": "午夜包場土豪",
+      "abilityType": "shift_and_run_once",
+      "abilityName": "店長催單＆貨架全包",
+      "cost": { "type": "free", "shiftLimit": "once_per_shop", "minStageForSweep": "2-1" },
+      "effect": "營業緊急鈕（每店限 1 次）：立刻將霓虹舞台區所有怪獸冷卻推滿觸發 1 輪倍率暴衝。店外大招（第 2 章起整局限 1 次）：0 金免費打包目前貨架上全部 3 包卡包（每包限選 1 張）！",
+      "starterPack": "VIP 入場包（3 張隨機 1★ 怪，3 選 2）"
+    }
+  ]
+}

@@ -1,0 +1,124 @@
+{
+  "schemaVersion": "5.0.0",
+  "rule": "exclude_card_own_faction_and_offer_3_distinct_other_factions",
+  "holoUpgradeBonus": {
+    "basePowerMultiplier": 2.5,
+    "cooldownReductionPct": 15,
+    "stickerSlots": 3
+  },
+  "totalTraits": 16,
+  "traits": [
+    {
+      "id": "ht_goo_1",
+      "sourceFaction": "goo",
+      "name": "軟泥分裂核",
+      "keywords": ["SPLIT"],
+      "effect": "分身連跳：本怪每完成 4 次跳動，立即分裂出全息軟泥幻影追加觸發 2 次 50% 效能的額外跳動！"
+    },
+    {
+      "id": "ht_goo_2",
+      "sourceFaction": "goo",
+      "name": "黏液巨噬體",
+      "keywords": ["SHIFT_END"],
+      "effect": "下班吞噬：每間店結算下班時，自動吞噬手牌最右側 1 張替補怪物卡，永久吸收其 100% 基礎產能與蓄能底蘊！"
+    },
+    {
+      "id": "ht_clk_1",
+      "sourceFaction": "clockwork",
+      "name": "齒輪永動盾",
+      "keywords": ["SHIELD"],
+      "effect": "穩壓超頻：自帶穩壓盾（免疫 Boss 店降速）；每完成 5 次跳動自動釋放超頻電弧，使同直列上下全部友軍冷卻瞬間推滿 100%！"
+    },
+    {
+      "id": "ht_clk_2",
+      "sourceFaction": "clockwork",
+      "name": "磁力共鳴軸",
+      "keywords": ["SHIFT_START"],
+      "effect": "開場共鳴：營業開始時，將自身貼附的所有貼紙電路效果臨時複製給同橫排左右相鄰的 2 隻友軍！"
+    },
+    {
+      "id": "ht_dic_1",
+      "sourceFaction": "dicefolk",
+      "name": "歐皇幸運星",
+      "keywords": ["LUCKY", "ON_TICK"],
+      "effect": "全場幸運 +2；每次跳動時擲 1 顆 6 面骰，擲出 5～6 點時當次產出或倍率增益直接 ×2.5！"
+    },
+    {
+      "id": "ht_dic_2",
+      "sourceFaction": "dicefolk",
+      "name": "拉霸大獎機",
+      "keywords": ["CHARGE"],
+      "effect": "全場每觸發任意擲骰或隨機判定時充能 +1；每充能 4 次使全局獲得獨立乘區 ×1.15 Mult（本場可無限疊乘），結算時 40% 掉迷你包！"
+    },
+    {
+      "id": "ht_spi_1",
+      "sourceFaction": "spirit",
+      "name": "聚魂迴響印",
+      "keywords": ["DEATHRATTLE"],
+      "effect": "燃盡迴響：每跳動 5 次自動觸發靈魂燃盡，為全局疊加 +15 Mult（重塑僅需 2 秒），且在場時其他友軍的燃盡謝幕額外觸發 1 次！"
+    },
+    {
+      "id": "ht_spi_2",
+      "sourceFaction": "spirit",
+      "name": "怪盜鏡像影",
+      "keywords": ["SHIFT_START"],
+      "effect": "開場投影：營業開始時，複製場上另一隻最高星級友軍的基礎產能與隨機 1 張貼紙疊加至自身（限本場營業）。"
+    },
+    {
+      "id": "ht_drg_1",
+      "sourceFaction": "dragon",
+      "name": "撕包龍焰魂",
+      "keywords": ["SHIFT_START"],
+      "effect": "你每在店外撕開 1 包卡包，本怪永久獲得 +12 產能；營業開始時依本局已撕包總數，每包為全局提供 +4 Mult！"
+    },
+    {
+      "id": "ht_drg_2",
+      "sourceFaction": "dragon",
+      "name": "原盒藏寶龍",
+      "keywords": ["SHIFT_END", "SHIFT_START"],
+      "effect": "手牌中每囤有 1 包未拆封卡包，營業期間常駐提供獨立乘區 ×1.25 Mult；下班結算時 50%（受幸運加成）免費生成 1 包迷你體驗包！"
+    },
+    {
+      "id": "ht_swt_1",
+      "sourceFaction": "sweet",
+      "name": "柑仔店糖果袋",
+      "keywords": ["SHIFT_END"],
+      "effect": "下班結算免費產出 1 顆「全息巨糖（永久產能 +25、蓄能 +4）」，且本怪食用任何店外與店內零食的效果一律 ×2！"
+    },
+    {
+      "id": "ht_swt_2",
+      "sourceFaction": "sweet",
+      "name": "派對分享餐",
+      "keywords": [],
+      "effect": "每當本場營業或店外有任意友軍食用零食時，三區在場全部怪獸同步獲得 +15% 臨時產能（店外永久零食則同步永久 +4 產能）！"
+    },
+    {
+      "id": "ht_din_1",
+      "sourceFaction": "dino",
+      "name": "狂暴棘龍甲",
+      "keywords": ["OVERKILL", "ON_HURT"],
+      "effect": "獲得溢能傳導；每當受到震盪（Jolt）時，本場產能與倍率底蘊永久 +20%，並立刻無冷卻反彈跳動 1 次！"
+    },
+    {
+      "id": "ht_din_2",
+      "sourceFaction": "dino",
+      "name": "巨獸震地波",
+      "keywords": ["OVERKILL", "SHIFT_START"],
+      "effect": "開場與每滿 15 秒向全場釋放 1 次微震波（點燃全場所有震盪自激技能！），並使全場怪獸獲得溢能傳導與 ×1.2 Mult。"
+    },
+    {
+      "id": "ht_arc_1",
+      "sourceFaction": "arcade",
+      "name": "1P 連擊必殺",
+      "keywords": ["SWIFT", "SLAY"],
+      "effect": "獲得雙連跳（每次冷卻滿連跳 2 次）；每達成 1 次「里程碑擊破」永久 +15 產能並噴出 +1 金打工外快（每店上限 +4 金）！"
+    },
+    {
+      "id": "ht_arc_2",
+      "sourceFaction": "arcade",
+      "name": "1-UP 續關加速幣",
+      "keywords": [],
+      "effect": "當商店營業倒數進入最後 30 秒尚未達標時，自動投幣觸發「1-UP 狂熱」：全場冷卻速度 ×2 且全局獲得獨立乘區 ×1.8 Mult 直至下班！"
+    }
+  ]
+}

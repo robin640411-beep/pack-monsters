@@ -1,0 +1,199 @@
+{
+  "schemaVersion": "5.0.0",
+  "rule": "exclusive_abilities_not_found_in_any_of_the_8_factions",
+  "totalStickers": 24,
+  "stickers": [
+    {
+      "id": "stk_01",
+      "name": "裝甲貼紙",
+      "tier": 1,
+      "stackable": true,
+      "exclusiveAbility": "ARMOR",
+      "effect": "穩流護甲：完全免疫 Boss 店規的「冷卻延長」懲罰，且每次跳動固定額外附加 +12 基礎產能。"
+    },
+    {
+      "id": "stk_02",
+      "name": "荊棘貼紙",
+      "tier": 1,
+      "stackable": true,
+      "exclusiveAbility": "THORNS",
+      "effect": "脈衝反饋：每當本怪被後台推進冷卻或被鄰居技能波及時，自動向全局舞台回彈 +2 Mult。"
+    },
+    {
+      "id": "stk_03",
+      "name": "吸血貼紙",
+      "tier": 1,
+      "stackable": true,
+      "exclusiveAbility": "LIFESTEAL",
+      "effect": "虹吸蓄能：每次跳動後，汲取餘熱使自身下一次跳動的基礎產能本場累加 +6（7 分鐘長局無上限）。"
+    },
+    {
+      "id": "stk_04",
+      "name": "殘影貼紙",
+      "tier": 1,
+      "stackable": false,
+      "exclusiveAbility": "DODGE",
+      "effect": "相位殘影：每次跳動完成瞬間，有 25% 機率（受幸運加成）不重置冷卻條直接保留 60% 冷卻進度！"
+    },
+    {
+      "id": "stk_05",
+      "name": "破綻標記貼紙",
+      "tier": 1,
+      "stackable": true,
+      "exclusiveAbility": "MARK",
+      "effect": "聚光標記：本怪每次跳動後，使同直列「櫥窗區」怪獸下一次得分跳動獲得額外 +25% 獨立增幅。"
+    },
+    {
+      "id": "stk_06",
+      "name": "換位魔方貼紙",
+      "tier": 1,
+      "stackable": false,
+      "exclusiveAbility": "POSITION_SWAP",
+      "effect": "輪班魔方：營業每滿 30 秒，本怪與同橫排最右側友軍自動互換工位，並使雙方立刻無冷卻跳動 1 次！"
+    },
+    {
+      "id": "stk_07",
+      "name": "寒冰貼紙",
+      "tier": 2,
+      "stackable": false,
+      "exclusiveAbility": "FREEZE",
+      "effect": "超導冷卻：利用極低溫消除電阻，使本怪基礎冷卻時間常駐縮短 -25%！"
+    },
+    {
+      "id": "stk_08",
+      "name": "狙擊鏡貼紙",
+      "tier": 2,
+      "stackable": false,
+      "exclusiveAbility": "SNIPER",
+      "effect": "遠程鎖定：本怪的所有增益與推進效果無視距離限制，強制精準鎖定全場「基礎產能最高」的 1 號核心並附帶 ×1.2 放大。"
+    },
+    {
+      "id": "stk_09",
+      "name": "穿甲貼紙",
+      "tier": 2,
+      "stackable": false,
+      "exclusiveAbility": "PIERCE",
+      "effect": "破限穿透：本怪產出的分數與倍率完全無視 Boss 店規的「減半／封頂上限」限制（100% 全額穿透結算）！"
+    },
+    {
+      "id": "stk_10",
+      "name": "縮小射線貼紙",
+      "tier": 2,
+      "stackable": false,
+      "exclusiveAbility": "SHRINK",
+      "effect": "微縮高頻：將本怪單次基礎產能濃縮為 70%，但換取冷卻速度驚人地提升 +60%（高頻觸發流神貼紙）！"
+    },
+    {
+      "id": "stk_11",
+      "name": "再生貼紙",
+      "tier": 2,
+      "stackable": true,
+      "exclusiveAbility": "REGEN",
+      "effect": "複利再生：營業期間每過 15 秒，本怪的基礎產能與倍率底蘊自動本場複利成長 +10%！"
+    },
+    {
+      "id": "stk_12",
+      "name": "靈魂連結貼紙",
+      "tier": 2,
+      "stackable": false,
+      "exclusiveAbility": "SOUL_LINK",
+      "effect": "同步連結：與右側相鄰友軍綁定電網——任一方獲得冷卻推進或零食投餵時，另一方同步獲得 50% 相同效果！"
+    },
+    {
+      "id": "stk_13",
+      "name": "橫掃利爪貼紙",
+      "tier": 3,
+      "stackable": false,
+      "exclusiveAbility": "CLEAVE",
+      "effect": "連鎖橫掃：本怪每次冷卻跳動時，同時帶動同橫排左右相鄰友軍立即釋放 50% 效能的濺射跳動！"
+    },
+    {
+      "id": "stk_14",
+      "name": "沉默膠帶貼紙",
+      "tier": 3,
+      "stackable": false,
+      "exclusiveAbility": "SILENCE",
+      "effect": "純粹超載膠帶：封印本怪自身的原生文字技能，換取基礎產能直接 ×2.5 且附帶獨立乘區 ×1.3 Mult！"
+    },
+    {
+      "id": "stk_15",
+      "name": "魔鏡反射貼紙",
+      "tier": 3,
+      "stackable": false,
+      "exclusiveAbility": "REFLECT",
+      "effect": "稜鏡折射：當本怪位於舞台區或櫥窗區時，自動複製正下方同直列友軍上一次觸發的數值增益並折射放大 1.25 倍！"
+    },
+    {
+      "id": "stk_16",
+      "name": "不死護符貼紙",
+      "tier": 3,
+      "stackable": false,
+      "exclusiveAbility": "UNDYING",
+      "effect": "壓哨續命符：若營業倒數歸零時分數已達目標 75% 以上但未滿 100%，強制延長營業 +12 秒黃金壓哨時間（每店限 1 次）！"
+    },
+    {
+      "id": "stk_17",
+      "name": "電擊暈眩貼紙",
+      "tier": 3,
+      "stackable": false,
+      "exclusiveAbility": "STUN",
+      "effect": "高壓脈衝：每跳動 3 次釋放電磁衝擊，使商店倒數計時器「暫停凍結 1.5 秒」（期間全場怪獸照常跳動產分）！"
+    },
+    {
+      "id": "stk_18",
+      "name": "重力場貼紙",
+      "tier": 3,
+      "stackable": true,
+      "exclusiveAbility": "GRAVITY",
+      "effect": "重力坍縮乘區：本怪冷卻延長 +20%，但只要在場上，直接為全局提供常駐獨立乘區 ×1.35 Mult！"
+    },
+    {
+      "id": "stk_19",
+      "name": "劇毒毒牙貼紙",
+      "tier": 4,
+      "stackable": false,
+      "exclusiveAbility": "VENOM",
+      "effect": "蝕刻倍增毒牙：本怪每次跳動為商店注入 1 層「催化蝕刻」，每層使全場後續得分獨立提高 +2%（跳 50 次即 ×2、跳 150 次即 ×4，無上限）！"
+    },
+    {
+      "id": "stk_20",
+      "name": "時光沙漏貼紙",
+      "tier": 4,
+      "stackable": false,
+      "exclusiveAbility": "TIME_REWIND",
+      "effect": "時光回溯：當營業倒數進行至一半（50% 時間）時，使本怪本場累積的所有成長數值直接翻倍，並回撥計時器 +10 秒！"
+    },
+    {
+      "id": "stk_21",
+      "name": "體質置換貼紙",
+      "tier": 4,
+      "stackable": false,
+      "exclusiveAbility": "STAT_SWAP",
+      "effect": "跨區置換：營業開始時，若本怪與同直列另一隻友軍分處不同區域，可將高產能怪的數值直接映射為舞台區的 ×Mult 乘區基數（每 40 產能化為 ×1.25）！"
+    },
+    {
+      "id": "stk_22",
+      "name": "虛空放逐貼紙",
+      "tier": 4,
+      "stackable": false,
+      "exclusiveAbility": "BANISH",
+      "effect": "閉關蓄力：營業前 25% 時間本怪潛入虛空不跳動；出關瞬間基礎產能與倍率效果永久（限本場）暴漲 ×4.0！"
+    },
+    {
+      "id": "stk_23",
+      "name": "處決鐮刀貼紙",
+      "tier": 4,
+      "stackable": false,
+      "exclusiveAbility": "EXECUTE",
+      "effect": "終盤收割鐮刀：一旦當前分數突破目標門檻的 60%，本怪立刻進入收割態——冷卻減半且所有產出獨立 ×2.5，一刀直接斬殺關卡！"
+    },
+    {
+      "id": "stk_24",
+      "name": "重裝泰坦貼紙",
+      "tier": 4,
+      "stackable": false,
+      "exclusiveAbility": "TITAN_ARMOR",
+      "effect": "泰坦鎮店核：免疫一切 Boss 店規負面影響；場上每存在 1 張貼紙（含全隊），為本怪提供獨立 ×1.12 Mult 疊乘！"
+    }
+  ]
+}
