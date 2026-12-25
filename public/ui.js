@@ -52,7 +52,153 @@
     return s ? (STICKER_ICONS[s.exclusiveAbility] || "🏷️") : "🏷️";
   }
 
+  // In-RAM Blob URL bank so every card/pack renders in <1ms with zero network delay
+  window.ASSET_URLS = window.ASSET_URLS || {};
+  let isPreloading = false;
+
+  function assetUrl(relPath) {
+    return (window.ASSET_URLS && window.ASSET_URLS[relPath]) || relPath;
+  }
+
+  function registerAssetServiceWorker() {
+    try {
+      if (
+        typeof location !== "undefined" &&
+        (location.protocol === "https:" || location.protocol === "http:") &&
+        navigator &&
+        "serviceWorker" in navigator
+      ) {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      }
+    } catch (_) {}
+  }
+
+  async function preloadSingleGraphic(relPath) {
+    if (window.ASSET_URLS[relPath]) return;
+    const isHttp = typeof location !== "undefined" && (location.protocol === "https:" || location.protocol === "http:");
+
+    if (isHttp && typeof fetch === "function" && typeof URL !== "undefined" && URL.createObjectURL) {
+      for (let attempt = 0; attempt < 2; attempt++) {
+        let timer = null;
+        try {
+          const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+          if (ctrl) timer = setTimeout(() => ctrl.abort(), 8000);
+          const resp = await fetch(relPath, {
+            cache: "force-cache",
+            signal: ctrl ? ctrl.signal : undefined
+          });
+          if (timer) clearTimeout(timer);
+          if (!resp.ok) throw new Error("HTTP " + resp.status);
+          const blob = await resp.blob();
+          const blobUrl = URL.createObjectURL(blob);
+          window.ASSET_URLS[relPath] = blobUrl;
+          // Warm decode once without pinning raw RGBA bitmap permanently
+          if (typeof Image !== "undefined") {
+            const im = new Image();
+            im.decoding = "sync";
+            im.src = blobUrl;
+            if (im.decode) await im.decode().catch(() => {});
+          }
+          return;
+        } catch (_) {
+          if (timer) clearTimeout(timer);
+        }
+      }
+    }
+
+    // Fallback for file:// protocol or fallback image load
+    if (typeof Image !== "undefined") {
+      await new Promise((resolve) => {
+        const im = new Image();
+        const done = () => resolve();
+        im.onload = done;
+        im.onerror = done;
+        im.src = relPath;
+      });
+      window.ASSET_URLS[relPath] = relPath;
+    }
+  }
+
+  function renderPreloadScreen(doneCount, totalCount) {
+    const pct = totalCount > 0 ? Math.min(100, Math.round((doneCount / totalCount) * 100)) : 100;
+    appEl.innerHTML = `
+      <div class="preload-screen">
+        <div class="preload-card-box">
+          <div class="preload-pack-icon">📦</div>
+          <div class="edition-pill">✨ 奇蹟卡屋圖庫預載中</div>
+          <h2 style="font-size:21px;font-weight:950;color:#fff;">正在載入全套卡圖與鋁箔包</h2>
+          <p style="font-size:12.5px;color:#94a3b8;line-height:1.45;">
+            預先將 170 張潮玩怪獸與 17 款卡包載入記憶體，<br/>開包翻牌零延遲、絕不破圖或白框！
+          </p>
+          <div class="preload-bar-outer">
+            <div id="preload-bar-fill" class="preload-bar-inner" style="width:${pct}%;"></div>
+          </div>
+          <div id="preload-count-label" class="preload-count">已載入 ${doneCount} / ${totalCount} 張圖形 (${pct}%)</div>
+          <button id="btn-skip-preload" class="nb-btn dark" style="display:none;margin-top:4px;font-size:12px;padding:6px 12px;">
+            ⚡ 先進入遊戲（背景繼續預載）
+          </button>
+        </div>
+      </div>
+    `;
+  }
+
+  async function preloadAllGraphics() {
+    const allPaths = [
+      ...window.DB.packs.map(p => `packs/${p.id}.webp`),
+      ...window.DB.cards.map(c => `art/${c.id}.webp`)
+    ];
+
+    // Headless VM environment check: skip async UI wait if neither fetch nor Image exists
+    if (typeof Image === "undefined" && typeof fetch === "undefined") {
+      allPaths.forEach(p => { window.ASSET_URLS[p] = p; });
+      render();
+      return;
+    }
+
+    isPreloading = true;
+    const total = allPaths.length;
+    let done = 0;
+    renderPreloadScreen(0, total);
+
+    const skipTimer = setTimeout(() => {
+      const skipBtn = document.getElementById("btn-skip-preload");
+      if (skipBtn && isPreloading) {
+        skipBtn.style.display = "inline-flex";
+        skipBtn.onclick = () => {
+          isPreloading = false;
+          render();
+        };
+      }
+    }, 4000);
+
+    let cursor = 0;
+    const concurrency = 24;
+    const workers = Array.from({ length: concurrency }, async () => {
+      while (cursor < total) {
+        const myIdx = cursor++;
+        const p = allPaths[myIdx];
+        await preloadSingleGraphic(p);
+        done++;
+        if (isPreloading) {
+          const pct = Math.min(100, Math.round((done / total) * 100));
+          const bar = document.getElementById("preload-bar-fill");
+          const lbl = document.getElementById("preload-count-label");
+          if (bar) bar.style.width = `${pct}%`;
+          if (lbl) lbl.textContent = `已載入 ${done} / ${total} 張圖形 (${pct}%)`;
+        }
+      }
+    });
+
+    await Promise.all(workers);
+    clearTimeout(skipTimer);
+    if (isPreloading) {
+      isPreloading = false;
+      render();
+    }
+  }
+
   function init() {
+    registerAssetServiceWorker();
     window.Game.initDBLookups();
     meta = window.Game.loadMeta();
     window.SFX.setMuted(!!meta.muted);
@@ -64,7 +210,7 @@
       run.phase = "prep";
       window.Game.saveRun(run);
     }
-    render();
+    preloadAllGraphics();
   }
 
   function render() {
@@ -149,9 +295,9 @@
         </div>
 
         <div class="home-fan">
-          <div class="fan-item"><img src="art/swt_09.webp" alt="彩虹糖販賣機" /></div>
-          <div class="fan-item"><img src="art/drg_17.webp" alt="初版全息神龍" /></div>
-          <div class="fan-item"><img src="art/dic_05.webp" alt="骰子射手" /></div>
+          <div class="fan-item"><img src="${assetUrl("art/swt_09.webp")}" alt="彩虹糖販賣機" decoding="sync" /></div>
+          <div class="fan-item"><img src="${assetUrl("art/drg_17.webp")}" alt="初版全息神龍" decoding="sync" /></div>
+          <div class="fan-item"><img src="${assetUrl("art/dic_05.webp")}" alt="骰子射手" decoding="sync" /></div>
         </div>
 
         <div class="mode-grid">
@@ -357,7 +503,7 @@
       return `
         <button class="pack-slot" data-buy-slot="${idx}">
           ${off.peekedCard ? `<div class="peek-tag">🕵️ ${off.peekedCard}</div>` : ""}
-          <div class="pack-thumb"><img src="${off.art}" alt="${off.title}" /></div>
+          <div class="pack-thumb"><img src="${assetUrl(off.art)}" alt="${off.title}" decoding="sync" /></div>
           <div class="pack-title">${off.title}</div>
           <div class="pack-sub">${off.subtitle || ""}</div>
           <div class="pack-price-tag ${canBuy ? "" : "cant-afford"}">🪙 ${price}</div>
@@ -451,7 +597,7 @@
             return `
               <div class="hand-item-wrap" data-hand-idx="${idx}">
                 <div class="consumable-card pack ${isSel ? "selected" : ""}">
-                  <img src="${item.packOffer.art}" alt="${item.packOffer.title}" />
+                  <img src="${assetUrl(item.packOffer.art)}" alt="${item.packOffer.title}" decoding="sync" />
                   <span>📦 點開/囤包</span>
                 </div>
               </div>
@@ -528,7 +674,7 @@
     return `
       <div class="unit-card t${def.tier} ${u.isHolo ? "is-holo" : ""} ${u.glitchId ? "is-glitch" : ""} ${isSelected ? "selected" : ""} ${isTargetable ? "targetable" : ""}">
         <div class="unit-inner">
-          <img src="art/${def.id}.webp" alt="${def.name}" loading="lazy" />
+          <img src="${assetUrl("art/" + def.id + ".webp")}" alt="${def.name}" decoding="sync" />
           <div class="unit-top-left">
             <span class="mini-star">${u.isHolo ? "✨" : ""}${"★".repeat(def.tier)}</span>
             ${pairTag}
@@ -1100,7 +1246,7 @@
             <div class="unit-card t${def.tier} ${u.isHolo ? "is-holo" : ""} ${u.glitchId ? "is-glitch" : ""}" id="scard-${u.uid}">
               <div class="cd-ring" id="sring-${u.uid}"></div>
               <div class="unit-inner">
-                <img src="art/${def.id}.webp" alt="${def.name}" />
+                <img src="${assetUrl("art/" + def.id + ".webp")}" alt="${def.name}" decoding="sync" />
                 <div class="unit-top-left"><span class="mini-star">${u.isHolo ? "✨" : ""}${"★".repeat(def.tier)}</span></div>
                 <div class="unit-name-strip">${def.name}</div>
                 <div class="state-mask" id="smask-${u.uid}" style="display:none;"></div>
@@ -1501,7 +1647,7 @@
 
             <div class="foil-stage">
               <div id="btn-tap-foil" class="foil-pack-big ${glowCls}">
-                <img src="${m.offer.art}" alt="${m.offer.title}" />
+                <img src="${assetUrl(m.offer.art)}" alt="${m.offer.title}" decoding="sync" />
               </div>
             </div>
 
@@ -1808,7 +1954,7 @@
               return `
                 <div class="binder-cell ${rec.normal ? "" : "unowned"}" data-bcard="${c.id}">
                   <div style="aspect-ratio:0.82;border-radius:7px;overflow:hidden;margin-bottom:3px;">
-                    <img src="art/${c.id}.webp" alt="${c.name}" loading="lazy" style="width:100%;height:100%;object-fit:cover;" />
+                    <img src="${assetUrl("art/" + c.id + ".webp")}" alt="${c.name}" decoding="sync" style="width:100%;height:100%;object-fit:cover;" />
                   </div>
                   <div style="font-size:11px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${c.name}</div>
                   <div class="stamp-row">
