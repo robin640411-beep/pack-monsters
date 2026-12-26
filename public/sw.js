@@ -1,8 +1,8 @@
-// Pack Monsters v5.0 — Asset Cache Service Worker
+// Pack Monsters v5.2 — Asset Cache Service Worker
 // Caches all 187 WebP graphics locally on device for instant (<0.2s) startup preloading,
 // while using network-first for HTML/JS/CSS so game updates always apply immediately.
 const WEBP_CACHE = "pm-webp-assets-v5.0.1";
-const APP_CACHE = "pm-app-shell-v5.0.1";
+const APP_CACHE = "pm-app-shell-v5.2.0";
 
 self.addEventListener("install", () => {
   self.skipWaiting();
@@ -13,7 +13,7 @@ self.addEventListener("activate", (event) => {
     caches.keys().then((keys) =>
       Promise.all(
         keys
-          .filter((k) => k !== WEBP_CACHE && k !== APP_CACHE)
+          .filter((k) => k.startsWith("pm-app-shell-") && k !== APP_CACHE)
           .map((k) => caches.delete(k))
       )
     ).then(() => self.clients.claim())

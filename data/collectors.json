@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "5.0.0",
+  "schemaVersion": "5.1.0",
   "totalCollectors": 12,
   "selectionRule": "choose_1_of_3",
   "defaultInterestCap": 5,
@@ -62,7 +62,7 @@
       "abilityName": "X 光透視眼",
       "cost": { "type": "gold", "amount": 0, "limit": "once_per_stage_prep" },
       "effect": "店外整備限 1 次（0 金）：偷看貨架上 1 包卡包內最高星的那 1 張卡再決定是否購買。常駐附贈：每關購買的第 1 包卡包折價 -1 金（最低 2 金）。",
-      "starterPack": "二手精選包（保底 2 張同名 1★ 怪 + 1 張隨機怪，3 選 2）"
+      "starterPack": "二手精選包（3 選 2，選同名的兩張 1★ 怪就能二連進化）"
     },
     {
       "id": "col_07",
@@ -111,7 +111,7 @@
       "abilityType": "shift_and_run_once",
       "abilityName": "全息殘影＆完美複印",
       "cost": { "type": "free", "shiftLimit": "once_per_shop", "prepLimit": "once_per_run" },
-      "effect": "營業緊急鈕（每店限 1 次）：使櫥窗區產能最高的 1 隻怪獸立刻連續觸發 3 次得分跳動。店外大招（整局限 1 次）：指定場上或手牌 1 隻 1★～4★ 非閃卡怪，免費複製 1 張同名普通卡進手牌！",
+      "effect": "營業緊急鈕（每店限 1 次）：使櫥窗區產能最高的 1 隻怪獸立刻連續觸發 3 次得分跳動。店外大招（整局限 1 次）：指定場上或手牌 1 隻 1★～4★ 非閃卡怪，免費複製同名卡，立即二連進化！",
       "starterPack": "雙拼體驗包（3 張隨機 1★ 怪，3 選 2）"
     },
     {

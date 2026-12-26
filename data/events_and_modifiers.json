@@ -1,159 +1,632 @@
 {
-  "schemaVersion": "5.0.0",
-  "note": "v5.0 小丑牌式限時商店 × 三區自動增量肉鴿版：定義 3 章 9 關（1m / 3m / 7m）目標分數與打工錢基準、12 種大型 Boss 店考驗（Boss Blinds）及 10 種正面／挑戰店鋪法則。",
+  "schemaVersion": "5.1.0",
+  "note": "午夜巡遊。6 個街區，每區 3 關。每章 Boss 限制在整備和選牌時公開，6-3 奪冠後可繼續無盡加班。",
   "stages": [
     {
       "stageId": "1-1",
       "ante": 1,
       "shopSize": "small",
-      "name": "巷弄轉角小卡攤",
+      "name": "巷口小卡攤",
       "durationSec": 60,
       "targetScore": 300,
-      "avgScorePerSec": 5.0,
+      "avgScorePerSec": 5,
       "baseWage": 4,
       "maxTimeBonus": 4,
       "slotsPerZone": 2,
       "totalBoardSlots": 6,
       "hasBossBlind": false,
-      "packSizesUnlocked": ["small", "sticker"],
-      "tierOdds": { "1": 1.00, "2": 0.00, "3": 0.00, "4": 0.00, "5": 0.00 },
-      "stickerTierOdds": { "1": 1.00, "2": 0.00, "3": 0.00, "4": 0.00 }
+      "packSizesUnlocked": [
+        "small",
+        "sticker"
+      ],
+      "tierOdds": {
+        "1": 1,
+        "2": 0,
+        "3": 0,
+        "4": 0,
+        "5": 0
+      },
+      "stickerTierOdds": {
+        "1": 1,
+        "2": 0,
+        "3": 0,
+        "4": 0
+      },
+      "district": "老街卡市",
+      "art": "goo_01"
     },
     {
       "stageId": "1-2",
       "ante": 1,
       "shopSize": "medium",
-      "name": "下課柑仔卡牌屋",
-      "durationSec": 180,
-      "targetScore": 2000,
-      "avgScorePerSec": 11.1,
+      "name": "貼紙柑仔店",
+      "durationSec": 110,
+      "targetScore": 2400,
+      "avgScorePerSec": 21.8,
       "baseWage": 5,
       "maxTimeBonus": 4,
       "slotsPerZone": 2,
       "totalBoardSlots": 6,
       "hasBossBlind": false,
-      "packSizesUnlocked": ["small", "medium", "sticker"],
-      "tierOdds": { "1": 0.65, "2": 0.35, "3": 0.00, "4": 0.00, "5": 0.00 },
-      "stickerTierOdds": { "1": 0.70, "2": 0.30, "3": 0.00, "4": 0.00 }
+      "packSizesUnlocked": [
+        "small",
+        "medium",
+        "sticker"
+      ],
+      "tierOdds": {
+        "1": 0.65,
+        "2": 0.35,
+        "3": 0,
+        "4": 0,
+        "5": 0
+      },
+      "stickerTierOdds": {
+        "1": 0.7,
+        "2": 0.3,
+        "3": 0,
+        "4": 0
+      },
+      "district": "老街卡市",
+      "art": "goo_01"
     },
     {
       "stageId": "1-3",
       "ante": 1,
       "shopSize": "large_boss",
-      "name": "老街週末旗艦店",
-      "durationSec": 420,
-      "targetScore": 15000,
-      "avgScorePerSec": 35.7,
+      "name": "週末旗艦店",
+      "durationSec": 165,
+      "targetScore": 18000,
+      "avgScorePerSec": 109.1,
       "baseWage": 7,
       "maxTimeBonus": 4,
       "slotsPerZone": 2,
       "totalBoardSlots": 6,
       "hasBossBlind": true,
-      "packSizesUnlocked": ["small", "medium", "sticker"],
-      "tierOdds": { "1": 0.50, "2": 0.50, "3": 0.00, "4": 0.00, "5": 0.00 },
-      "stickerTierOdds": { "1": 0.50, "2": 0.50, "3": 0.00, "4": 0.00 }
+      "packSizesUnlocked": [
+        "small",
+        "medium",
+        "sticker"
+      ],
+      "tierOdds": {
+        "1": 0.5,
+        "2": 0.5,
+        "3": 0,
+        "4": 0,
+        "5": 0
+      },
+      "stickerTierOdds": {
+        "1": 0.5,
+        "2": 0.5,
+        "3": 0,
+        "4": 0
+      },
+      "district": "老街卡市",
+      "art": "goo_01"
     },
     {
       "stageId": "2-1",
       "ante": 2,
       "shopSize": "small",
-      "name": "地下街快閃卡櫃",
-      "durationSec": 60,
-      "targetScore": 12000,
-      "avgScorePerSec": 200.0,
+      "name": "齒輪修理舖",
+      "durationSec": 65,
+      "targetScore": 24000,
+      "avgScorePerSec": 369.2,
       "baseWage": 4,
       "maxTimeBonus": 4,
       "slotsPerZone": 3,
       "totalBoardSlots": 9,
       "hasBossBlind": false,
-      "packSizesUnlocked": ["small", "medium", "large", "sticker"],
-      "tierOdds": { "1": 0.32, "2": 0.43, "3": 0.25, "4": 0.00, "5": 0.00 },
-      "stickerTierOdds": { "1": 0.35, "2": 0.45, "3": 0.20, "4": 0.00 }
+      "packSizesUnlocked": [
+        "small",
+        "medium",
+        "large",
+        "sticker"
+      ],
+      "tierOdds": {
+        "1": 0.32,
+        "2": 0.43,
+        "3": 0.25,
+        "4": 0,
+        "5": 0
+      },
+      "stickerTierOdds": {
+        "1": 0.35,
+        "2": 0.45,
+        "3": 0.2,
+        "4": 0
+      },
+      "district": "地下街",
+      "art": "clk_04"
     },
     {
       "stageId": "2-2",
       "ante": 2,
       "shopSize": "medium",
-      "name": "電玩商場潮玩館",
-      "durationSec": 180,
-      "targetScore": 90000,
-      "avgScorePerSec": 500.0,
+      "name": "扭蛋連通道",
+      "durationSec": 110,
+      "targetScore": 240000,
+      "avgScorePerSec": 2181.8,
       "baseWage": 5,
       "maxTimeBonus": 4,
       "slotsPerZone": 3,
       "totalBoardSlots": 9,
       "hasBossBlind": false,
-      "packSizesUnlocked": ["small", "medium", "large", "sticker"],
-      "tierOdds": { "1": 0.24, "2": 0.36, "3": 0.40, "4": 0.00, "5": 0.00 },
-      "stickerTierOdds": { "1": 0.25, "2": 0.40, "3": 0.35, "4": 0.00 }
+      "packSizesUnlocked": [
+        "small",
+        "medium",
+        "large",
+        "sticker"
+      ],
+      "tierOdds": {
+        "1": 0.24,
+        "2": 0.36,
+        "3": 0.4,
+        "4": 0,
+        "5": 0
+      },
+      "stickerTierOdds": {
+        "1": 0.25,
+        "2": 0.4,
+        "3": 0.35,
+        "4": 0
+      },
+      "district": "地下街",
+      "art": "clk_04"
     },
     {
       "stageId": "2-3",
       "ante": 2,
       "shopSize": "large_boss",
-      "name": "百貨中庭展售會",
-      "durationSec": 420,
-      "targetScore": 1000000,
-      "avgScorePerSec": 2381.0,
+      "name": "動力總站",
+      "durationSec": 165,
+      "targetScore": 2000000,
+      "avgScorePerSec": 12121.2,
       "baseWage": 7,
       "maxTimeBonus": 4,
       "slotsPerZone": 3,
       "totalBoardSlots": 9,
       "hasBossBlind": true,
-      "packSizesUnlocked": ["small", "medium", "large", "sticker"],
-      "tierOdds": { "1": 0.18, "2": 0.27, "3": 0.35, "4": 0.20, "5": 0.00 },
-      "stickerTierOdds": { "1": 0.20, "2": 0.35, "3": 0.35, "4": 0.10 }
+      "packSizesUnlocked": [
+        "small",
+        "medium",
+        "large",
+        "sticker"
+      ],
+      "tierOdds": {
+        "1": 0.18,
+        "2": 0.27,
+        "3": 0.35,
+        "4": 0.2,
+        "5": 0
+      },
+      "stickerTierOdds": {
+        "1": 0.2,
+        "2": 0.35,
+        "3": 0.35,
+        "4": 0.1
+      },
+      "district": "地下街",
+      "art": "clk_04"
     },
     {
       "stageId": "3-1",
       "ante": 3,
       "shopSize": "small",
-      "name": "午夜VIP精品櫥窗",
+      "name": "街機快閃櫃",
       "durationSec": 60,
-      "targetScore": 600000,
-      "avgScorePerSec": 10000.0,
+      "targetScore": 1600000,
+      "avgScorePerSec": 26666.7,
       "baseWage": 4,
       "maxTimeBonus": 4,
       "slotsPerZone": 3,
       "totalBoardSlots": 9,
       "hasBossBlind": false,
-      "packSizesUnlocked": ["small", "medium", "large", "sticker"],
-      "tierOdds": { "1": 0.12, "2": 0.18, "3": 0.28, "4": 0.30, "5": 0.12 },
-      "stickerTierOdds": { "1": 0.15, "2": 0.25, "3": 0.35, "4": 0.25 }
+      "packSizesUnlocked": [
+        "small",
+        "medium",
+        "large",
+        "sticker"
+      ],
+      "tierOdds": {
+        "1": 0.12,
+        "2": 0.18,
+        "3": 0.28,
+        "4": 0.3,
+        "5": 0.12
+      },
+      "stickerTierOdds": {
+        "1": 0.15,
+        "2": 0.25,
+        "3": 0.35,
+        "4": 0.25
+      },
+      "district": "霓虹大道",
+      "art": "arc_14"
     },
     {
       "stageId": "3-2",
       "ante": 3,
       "shopSize": "medium",
-      "name": "霓虹大道拍賣行",
-      "durationSec": 180,
-      "targetScore": 6000000,
-      "avgScorePerSec": 33333.3,
+      "name": "連擊遊樂場",
+      "durationSec": 105,
+      "targetScore": 16000000,
+      "avgScorePerSec": 152381,
       "baseWage": 5,
       "maxTimeBonus": 4,
       "slotsPerZone": 3,
       "totalBoardSlots": 9,
       "hasBossBlind": false,
-      "packSizesUnlocked": ["small", "medium", "large", "sticker"],
-      "tierOdds": { "1": 0.10, "2": 0.15, "3": 0.25, "4": 0.30, "5": 0.20 },
-      "stickerTierOdds": { "1": 0.15, "2": 0.25, "3": 0.35, "4": 0.25 }
+      "packSizesUnlocked": [
+        "small",
+        "medium",
+        "large",
+        "sticker"
+      ],
+      "tierOdds": {
+        "1": 0.1,
+        "2": 0.15,
+        "3": 0.25,
+        "4": 0.3,
+        "5": 0.2
+      },
+      "stickerTierOdds": {
+        "1": 0.15,
+        "2": 0.25,
+        "3": 0.35,
+        "4": 0.25
+      },
+      "district": "霓虹大道",
+      "art": "arc_14"
     },
     {
       "stageId": "3-3",
       "ante": 3,
       "shopSize": "large_boss",
-      "name": "奇蹟卡屋午夜總本店",
-      "durationSec": 420,
+      "name": "午夜拍賣會",
+      "durationSec": 180,
       "targetScore": 100000000,
-      "avgScorePerSec": 238095.2,
-      "baseWage": 10,
-      "maxTimeBonus": 5,
+      "avgScorePerSec": 555555.6,
+      "baseWage": 7,
+      "maxTimeBonus": 4,
       "slotsPerZone": 3,
       "totalBoardSlots": 9,
       "hasBossBlind": true,
-      "packSizesUnlocked": ["small", "medium", "large", "sticker"],
-      "tierOdds": { "1": 0.10, "2": 0.12, "3": 0.23, "4": 0.30, "5": 0.25 },
-      "stickerTierOdds": { "1": 0.10, "2": 0.20, "3": 0.35, "4": 0.35 }
+      "packSizesUnlocked": [
+        "small",
+        "medium",
+        "large",
+        "sticker"
+      ],
+      "tierOdds": {
+        "1": 0.1,
+        "2": 0.12,
+        "3": 0.23,
+        "4": 0.3,
+        "5": 0.25
+      },
+      "stickerTierOdds": {
+        "1": 0.1,
+        "2": 0.2,
+        "3": 0.35,
+        "4": 0.35
+      },
+      "district": "霓虹大道",
+      "art": "arc_14"
+    },
+    {
+      "stageId": "4-1",
+      "ante": 4,
+      "shopSize": "small",
+      "name": "燈塔販賣亭",
+      "durationSec": 60,
+      "targetScore": 25000000,
+      "avgScorePerSec": 416666.7,
+      "baseWage": 5,
+      "maxTimeBonus": 4,
+      "slotsPerZone": 3,
+      "totalBoardSlots": 9,
+      "hasBossBlind": false,
+      "packSizesUnlocked": [
+        "small",
+        "medium",
+        "large",
+        "sticker"
+      ],
+      "tierOdds": {
+        "1": 0.1,
+        "2": 0.12,
+        "3": 0.23,
+        "4": 0.3,
+        "5": 0.25
+      },
+      "stickerTierOdds": {
+        "1": 0.1,
+        "2": 0.2,
+        "3": 0.35,
+        "4": 0.35
+      },
+      "district": "星光碼頭",
+      "art": "drg_17"
+    },
+    {
+      "stageId": "4-2",
+      "ante": 4,
+      "shopSize": "medium",
+      "name": "巡港遊艇",
+      "durationSec": 105,
+      "targetScore": 250000000,
+      "avgScorePerSec": 2380952.4,
+      "baseWage": 6,
+      "maxTimeBonus": 4,
+      "slotsPerZone": 3,
+      "totalBoardSlots": 9,
+      "hasBossBlind": false,
+      "packSizesUnlocked": [
+        "small",
+        "medium",
+        "large",
+        "sticker"
+      ],
+      "tierOdds": {
+        "1": 0.1,
+        "2": 0.12,
+        "3": 0.23,
+        "4": 0.3,
+        "5": 0.25
+      },
+      "stickerTierOdds": {
+        "1": 0.1,
+        "2": 0.2,
+        "3": 0.35,
+        "4": 0.35
+      },
+      "district": "星光碼頭",
+      "art": "drg_17"
+    },
+    {
+      "stageId": "4-3",
+      "ante": 4,
+      "shopSize": "large_boss",
+      "name": "星光渡輪",
+      "durationSec": 180,
+      "targetScore": 2500000000,
+      "avgScorePerSec": 13888888.9,
+      "baseWage": 8,
+      "maxTimeBonus": 4,
+      "slotsPerZone": 3,
+      "totalBoardSlots": 9,
+      "hasBossBlind": true,
+      "packSizesUnlocked": [
+        "small",
+        "medium",
+        "large",
+        "sticker"
+      ],
+      "tierOdds": {
+        "1": 0.1,
+        "2": 0.12,
+        "3": 0.23,
+        "4": 0.3,
+        "5": 0.25
+      },
+      "stickerTierOdds": {
+        "1": 0.1,
+        "2": 0.2,
+        "3": 0.35,
+        "4": 0.35
+      },
+      "district": "星光碼頭",
+      "art": "drg_17"
+    },
+    {
+      "stageId": "5-1",
+      "ante": 5,
+      "shopSize": "small",
+      "name": "月台快報",
+      "durationSec": 60,
+      "targetScore": 300000000,
+      "avgScorePerSec": 5000000,
+      "baseWage": 5,
+      "maxTimeBonus": 4,
+      "slotsPerZone": 3,
+      "totalBoardSlots": 9,
+      "hasBossBlind": false,
+      "packSizesUnlocked": [
+        "small",
+        "medium",
+        "large",
+        "sticker"
+      ],
+      "tierOdds": {
+        "1": 0.1,
+        "2": 0.12,
+        "3": 0.23,
+        "4": 0.3,
+        "5": 0.25
+      },
+      "stickerTierOdds": {
+        "1": 0.1,
+        "2": 0.2,
+        "3": 0.35,
+        "4": 0.35
+      },
+      "district": "銀河車站",
+      "art": "clk_18"
+    },
+    {
+      "stageId": "5-2",
+      "ante": 5,
+      "shopSize": "medium",
+      "name": "午夜餐車",
+      "durationSec": 120,
+      "targetScore": 3000000000,
+      "avgScorePerSec": 25000000,
+      "baseWage": 6,
+      "maxTimeBonus": 4,
+      "slotsPerZone": 3,
+      "totalBoardSlots": 9,
+      "hasBossBlind": false,
+      "packSizesUnlocked": [
+        "small",
+        "medium",
+        "large",
+        "sticker"
+      ],
+      "tierOdds": {
+        "1": 0.1,
+        "2": 0.12,
+        "3": 0.23,
+        "4": 0.3,
+        "5": 0.25
+      },
+      "stickerTierOdds": {
+        "1": 0.1,
+        "2": 0.2,
+        "3": 0.35,
+        "4": 0.35
+      },
+      "district": "銀河車站",
+      "art": "clk_18"
+    },
+    {
+      "stageId": "5-3",
+      "ante": 5,
+      "shopSize": "large_boss",
+      "name": "銀河特快車",
+      "durationSec": 200,
+      "targetScore": 40000000000,
+      "avgScorePerSec": 200000000,
+      "baseWage": 8,
+      "maxTimeBonus": 4,
+      "slotsPerZone": 3,
+      "totalBoardSlots": 9,
+      "hasBossBlind": true,
+      "packSizesUnlocked": [
+        "small",
+        "medium",
+        "large",
+        "sticker"
+      ],
+      "tierOdds": {
+        "1": 0.1,
+        "2": 0.12,
+        "3": 0.23,
+        "4": 0.3,
+        "5": 0.25
+      },
+      "stickerTierOdds": {
+        "1": 0.1,
+        "2": 0.2,
+        "3": 0.35,
+        "4": 0.35
+      },
+      "district": "銀河車站",
+      "art": "clk_18"
+    },
+    {
+      "stageId": "6-1",
+      "ante": 6,
+      "shopSize": "small",
+      "name": "追光彩排",
+      "durationSec": 75,
+      "targetScore": 4000000000,
+      "avgScorePerSec": 53333333.3,
+      "baseWage": 5,
+      "maxTimeBonus": 4,
+      "slotsPerZone": 3,
+      "totalBoardSlots": 9,
+      "hasBossBlind": false,
+      "packSizesUnlocked": [
+        "small",
+        "medium",
+        "large",
+        "sticker"
+      ],
+      "tierOdds": {
+        "1": 0.1,
+        "2": 0.12,
+        "3": 0.23,
+        "4": 0.3,
+        "5": 0.25
+      },
+      "stickerTierOdds": {
+        "1": 0.1,
+        "2": 0.2,
+        "3": 0.35,
+        "4": 0.35
+      },
+      "district": "天際巨蛋",
+      "art": "dic_18"
+    },
+    {
+      "stageId": "6-2",
+      "ante": 6,
+      "shopSize": "medium",
+      "name": "安可派對",
+      "durationSec": 135,
+      "targetScore": 50000000000,
+      "avgScorePerSec": 370370370.4,
+      "baseWage": 6,
+      "maxTimeBonus": 4,
+      "slotsPerZone": 3,
+      "totalBoardSlots": 9,
+      "hasBossBlind": false,
+      "packSizesUnlocked": [
+        "small",
+        "medium",
+        "large",
+        "sticker"
+      ],
+      "tierOdds": {
+        "1": 0.1,
+        "2": 0.12,
+        "3": 0.23,
+        "4": 0.3,
+        "5": 0.25
+      },
+      "stickerTierOdds": {
+        "1": 0.1,
+        "2": 0.2,
+        "3": 0.35,
+        "4": 0.35
+      },
+      "district": "天際巨蛋",
+      "art": "dic_18"
+    },
+    {
+      "stageId": "6-3",
+      "ante": 6,
+      "shopSize": "large_boss",
+      "name": "午夜巡遊總決賽",
+      "durationSec": 240,
+      "targetScore": 1000000000000,
+      "avgScorePerSec": 4166666666.7,
+      "baseWage": 8,
+      "maxTimeBonus": 4,
+      "slotsPerZone": 3,
+      "totalBoardSlots": 9,
+      "hasBossBlind": true,
+      "packSizesUnlocked": [
+        "small",
+        "medium",
+        "large",
+        "sticker"
+      ],
+      "tierOdds": {
+        "1": 0.1,
+        "2": 0.12,
+        "3": 0.23,
+        "4": 0.3,
+        "5": 0.25
+      },
+      "stickerTierOdds": {
+        "1": 0.1,
+        "2": 0.2,
+        "3": 0.35,
+        "4": 0.35
+      },
+      "district": "天際巨蛋",
+      "art": "dic_18"
     }
   ],
   "bossShopBlinds": [
@@ -161,73 +634,121 @@
       "id": "boss_01",
       "minAnte": 1,
       "name": "限流節電夜",
-      "effect": "後台動力區的冷卻推進效率減半（由推進 30% 降至 15%），考驗櫥窗與舞台自帶節奏。"
+      "effect": "後台推進冷卻的效果減半。",
+      "tip": "改用冷卻短的櫥窗與舞台怪。",
+      "art": "clk_02"
     },
     {
       "id": "boss_02",
       "minAnte": 1,
       "name": "挑剔收藏家",
-      "effect": "未三連進化的 1★ 普通怪基礎產能減半（已三連 ✨ 閃卡與 2★ 以上不受影響）。"
+      "effect": "未進化的 1★ 怪產能減半。",
+      "tip": "把二星以上或閃卡擺進櫥窗。",
+      "art": "neu_21"
     },
     {
       "id": "boss_03",
       "minAnte": 1,
       "name": "櫥窗維修封鎖",
-      "effect": "櫥窗展示區最右側工位冷卻時間延長 +50%，鼓勵將主力輸出集中於左／中工位。"
+      "effect": "櫥窗最右格的冷卻時間增加 50%。",
+      "tip": "主力往左移，或用穩壓盾保護。",
+      "art": "clk_09"
     },
     {
       "id": "boss_04",
       "minAnte": 1,
       "name": "禁糖衛生稽查",
-      "effect": "營業期間店內自動產出的「臨時營業軟糖」增益減半（店外餵食的永久零食成長不受影響）。"
+      "effect": "營業中自動餵糖的產能加成減半。",
+      "tip": "開店前先餵永久零食。",
+      "art": "swt_09"
     },
     {
       "id": "boss_05",
       "minAnte": 2,
       "name": "單核聚光燈",
-      "effect": "櫥窗展示區僅「最左側 1 號位」能直接結算基礎分，但該工位的冷卻速度加快 30%！"
+      "effect": "只有左側第一格櫥窗能直接得分，該格冷卻縮短 30%。",
+      "tip": "把最強的得分手放在左上角。",
+      "art": "dic_05"
     },
     {
       "id": "boss_06",
       "minAnte": 2,
       "name": "反加法干擾波",
-      "effect": "霓虹舞台區累積的加法倍率（+Mult）總和減半，迫使玩家啟動 ×Mult 獨立乘區或超高基礎產能。"
+      "effect": "全場的加法倍率總和減半。",
+      "tip": "多帶獨立乘算或高產能怪。",
+      "art": "spi_06"
     },
     {
       "id": "boss_07",
       "minAnte": 2,
       "name": "過熱保護限速閥",
-      "effect": "全場所有怪獸的單次冷卻時間最低鎖定為 1.2 秒（克制無腦極速刮痧，獎勵單跳高爆發）。"
+      "effect": "每次冷卻至少要 1.2 秒。",
+      "tip": "選擇單次產能高的怪，或使用穩壓盾。",
+      "art": "clk_17"
     },
     {
       "id": "boss_08",
       "minAnte": 2,
       "name": "跨族混搭展規",
-      "effect": "同一橫排區域內若有 2 隻以上相同種族怪獸，該區冷卻時間 +35%（鼓勵三區跨族混血配置）。"
+      "effect": "同排有重複的非中立種族，整排冷卻時間增加 35%。",
+      "tip": "讓同族怪分開站在不同排。",
+      "art": "neu_17"
     },
     {
       "id": "boss_09",
       "minAnte": 3,
       "name": "午夜通膨狂潮",
-      "effect": "本店目標分數提高至 1.5 億分（×1.5），但開場免費賦予全局 ×1.25 啟動獨立乘區。"
+      "effect": "目標分數 ×1.5，開場全局倍率 ×1.25。",
+      "tip": "留一個位置給能持續成長的怪。",
+      "art": "neu_25"
     },
     {
       "id": "boss_10",
       "minAnte": 3,
       "name": "首槽貼紙消磁場",
-      "effect": "每隻怪獸身上的「第 1 格貼紙」在本場暫時消磁失效（第 2、3 格貼紙與原生／閃卡特技照常生效）。"
+      "effect": "每隻怪的第一張貼紙暫時失效。",
+      "tip": "關鍵貼紙放第二格或第三格。",
+      "art": "clk_13"
     },
     {
       "id": "boss_11",
       "minAnte": 3,
       "name": "逆向霓虹舞台",
-      "effect": "霓虹舞台區改為「由右至左」反向依序結算倍率（店外排陣需記得把 ×Mult 收尾怪調到最左側！）。"
+      "effect": "舞台從右往左發動，最左格每跳增加的倍率減半。",
+      "tip": "把加倍率的主力放到右側。",
+      "art": "spi_17"
     },
     {
       "id": "boss_12",
       "minAnte": 3,
       "name": "總店長終極考核",
-      "effect": "營業前 120 秒全局倍率上限封頂於 ×30；滿 120 秒後解除一切限制且全場冷卻加速 25%！"
+      "effect": "前 2/3 時間全局倍率最高 ×30，之後全場加速 25%。",
+      "tip": "先累積產能，等解禁再發動安可。",
+      "art": "drg_18"
+    },
+    {
+      "id": "boss_13",
+      "name": "追光巡演",
+      "minAnte": 4,
+      "effect": "沒被燈照到的櫥窗，當次產能只剩 35%。",
+      "tip": "三格都要有人，跟著聚光燈發動安可。",
+      "art": "drg_15"
+    },
+    {
+      "id": "boss_14",
+      "name": "末班特快",
+      "minAnte": 5,
+      "effect": "列車離站時，櫥窗得分減半。",
+      "tip": "等 12 秒循環的最後 4 秒再爆發。",
+      "art": "clk_18"
+    },
+    {
+      "id": "boss_15",
+      "name": "三區總驗收",
+      "minAnte": 6,
+      "effect": "沒有接力的櫥窗，當次產能只剩 40%。",
+      "tip": "同一列放齊三區，讓舞台和後台先發動。",
+      "art": "arc_18"
     }
   ],
   "runModifiers": [

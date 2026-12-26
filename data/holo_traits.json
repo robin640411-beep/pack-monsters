@@ -1,9 +1,11 @@
 {
-  "schemaVersion": "5.0.0",
+  "schemaVersion": "5.1.0",
   "rule": "exclude_card_own_faction_and_offer_3_distinct_other_factions",
   "holoUpgradeBonus": {
-    "basePowerMultiplier": 2.5,
-    "cooldownReductionPct": 15,
+    "basePowerMultiplier": 2,
+    "stageMultMultiplier": 2,
+    "backstageHasteMultiplier": 1.35,
+    "cooldownReductionPct": 10,
     "stickerSlots": 3
   },
   "totalTraits": 16,

@@ -1,0 +1,31 @@
+/* Layers stay inside the arena. The actual nine buttons own all input. */
+#app[data-screen="shift"] .arena {
+  border-color:var(--rim,#ac7243);
+  box-shadow:inset 0 0 0 2px #140f26,0 3px 0 #070714,0 0 15px var(--haze,transparent);
+}
+#app[data-screen="shift"] .arena.is-boss {
+  background:radial-gradient(ellipse at 50% 48%,var(--depth),#080719 80%);
+  border-color:var(--gem);
+}
+.shift-floor {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+#app[data-screen="shift"] .arena .zones-board {position:relative;z-index:1}
+#app[data-screen="shift"] .arena .zone-row {
+  background:radial-gradient(ellipse 15% 42% at 5% center,#0b0a20ba,transparent),
+    radial-gradient(ellipse 15% 42% at 95% center,#0b0a20ba,transparent);
+  box-shadow:none
+}
+.arena :is(.lane-name,.lane-metric) {text-shadow:0 1px 2px #09051f,0 0 3px #060418,0 0 7px #060418}
+#app[data-screen="shift"] .arena .work-slot:not(:has(.unit-card)) {
+  background:radial-gradient(ellipse,#0a0a1d69,#0d0c28bc);
+  border-color:#fff6d56e
+}
+.shift-title {display:flex;gap:4px;align-items:center;min-width:0}
+.shift-title strong {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shift-title .shift-notice {color:#ffe16b}
+#shift-combo-label, #shift-mute {flex-shrink:0}
+#shift-mute {width:30px;height:28px;margin:-6px 0 -6px -4px;font-size:14px;
+  line-height:1;border:0;color:white;background:transparent;cursor:pointer;padding:0}
+#shift-mute:focus-visible {outline:2px solid white;border-radius:7px}
+#app[data-screen="shift"].paused *,#app[data-screen="shift"].paused *::before,
+#app[data-screen="shift"].paused *::after {animation-play-state:paused!important}
+#app[data-screen="shift"]:has(.reduced-fx) * {animation:none!important;transition:none!important}

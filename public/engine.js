@@ -1,4 +1,4 @@
-// Pack Monsters v5.0 — Deterministic 50ms 3x3 Three-Zone Automated Incremental Engine
+// Pack Monsters v5.1 — Deterministic 50ms 3x3 Three-Zone Automated Incremental Engine
 (function () {
   const ZONES = ["showcase", "stage", "backstage"];
 
@@ -130,13 +130,10 @@
       this.doubleEchoMod = (run.modifiers || []).includes("mod_04");
       this.fastMod = fastMod;
 
-      this.durationLimit = fastMod ? Math.round(stageInfo.durationSec * 0.65) : stageInfo.durationSec;
+      const terms = window.Tour.plan(run, stageInfo, this.bosses);
+      this.durationLimit = terms.time;
       this.timeRemaining = this.durationLimit;
       this.elapsed = 0;
-
-      // Target Score calculation (Collector wager + Stake + Boss_09 + Glitch G5)
-      let quota = stageInfo.targetScore * (run.stakeQuotaMult || 1) * (run.nextQuotaWagerMult || 1);
-      if (this.hasBoss("boss_09")) quota *= 1.5;
 
       this.score = 0;
       this.multPool = 0;
@@ -210,13 +207,14 @@
             lastGainValue: 0,
             _disableFirstSticker: this.hasBoss("boss_10")
           };
-          if (u.glitchId === "G5") quota *= 1.20;
           this.grid[z][col] = u;
           this.allUnits.push(u);
         }
       });
 
-      this.targetScore = Math.round(quota);
+      this.targetScore = terms.target;
+      window.Tour.init(this);
+      window.Souvenirs.apply(this);
       this.initStartOfShift();
     }
 
@@ -642,7 +640,7 @@
 
       if (this.emergencyBuffSec > 0) cd /= 2.5;
       if (this.oneUpTriggered) cd /= 2.0;
-      if (this.hasBoss("boss_12") && this.elapsed >= 120) cd /= 1.25;
+      if (this.hasBoss("boss_12") && this.elapsed >= this.durationLimit * 2 / 3) cd /= 1.25;
 
       // Boss penalties
       if (!this.isBossImmune(u)) {
@@ -650,14 +648,10 @@
           cd *= (1 + 0.50 * this.bossWeakenMult);
         }
         if (this.hasBoss("boss_08")) {
-          const rowUnits = this.grid[u.zone].filter(Boolean);
-          let sameFac = false;
-          for (let i = 0; i < rowUnits.length; i++) {
-            if (rowUnits[i] === u) continue;
-            const f1 = getUnitFactions(u, this.allFactionMode);
-            const f2 = getUnitFactions(rowUnits[i], this.allFactionMode);
-            if (f1.some(f => f !== "neutral" && f2.includes(f))) sameFac = true;
-          }
+          const factions = this.grid[u.zone].filter(Boolean)
+            .flatMap(member => getUnitFactions(member, this.allFactionMode))
+            .filter(f => f !== "neutral");
+          const sameFac = new Set(factions).size < factions.length;
           if (sameFac) cd *= (1 + 0.35 * this.bossWeakenMult);
         }
       }
@@ -667,6 +661,34 @@
 
       const minFloor = (this.hasBoss("boss_07") && !this.isBossImmune(u)) ? 1.20 : 0.25;
       return Math.max(minFloor, cd);
+    }
+
+    // Share ordinary activation values with the two live card badges.
+    getStageGain(u, effScale = 1, tickCrit = 1) {
+      let mGain = (u.baseM + u.tempM) * effScale * tickCrit;
+      if (!hasSticker(u, "SILENCE") && u.id === "swt_08" && (u.sourceRef.snacksEaten || 0) >= 2) {
+        mGain += 1.8;
+      }
+      if (hasSticker(u, "REFLECT")) {
+        const below = this.grid.backstage[u.col];
+        if (below && below.lastGainValue > 0) mGain += below.lastGainValue * 0.05;
+      }
+      if (this.hasBoss("boss_11") && u.col === 0 && !this.isBossImmune(u)) mGain *= this.bossFactor(.5);
+      return mGain;
+    }
+
+    getBackstagePush(u, effScale = 1, tickCrit = 1) {
+      let h = (u.hastePct / 100) * effScale * tickCrit;
+      const stCount = u.stickers.length;
+      if (!hasSticker(u, "SILENCE")) {
+        if (u.id === "clk_02") h += 0.08;
+        if (u.id === "clk_12") h += 0.12 * stCount;
+        if (u.id === "neu_11") h = Math.max(h, 0.42);
+      }
+      if (this.hasBoss("boss_01") && !this.isBossImmune(u)) {
+        h *= this.bossFactor(0.5);
+      }
+      return h;
     }
 
     computeGlobalMult(ignoreBossCaps = false) {
@@ -714,7 +736,7 @@
       if (this.oneUpTriggered) m *= 1.8;
       if (this.catalyticVenomStacks > 0) m *= (1 + 0.02 * this.catalyticVenomStacks);
 
-      if (this.hasBoss("boss_12") && this.elapsed < 120 && !ignoreBossCaps) {
+      if (this.hasBoss("boss_12") && this.elapsed < this.durationLimit * 2 / 3 && !ignoreBossCaps) {
         m = Math.min(30, m);
       }
       return Math.max(1.0, m);
@@ -751,10 +773,11 @@
       if (this.sealBossSec > 0) this.sealBossSec = Math.max(0, this.sealBossSec - dt);
       if (this.emergencyBuffSec > 0) this.emergencyBuffSec = Math.max(0, this.emergencyBuffSec - dt);
 
-      if (this.freezeTimerSec > 0) {
+      if (this.freezeTimerSec > 0 && this.freezeBudget > 0) {
+        this.freezeBudget = Math.max(0, this.freezeBudget - dt);
         this.freezeTimerSec = Math.max(0, this.freezeTimerSec - dt);
       } else {
-        this.timeRemaining = Math.max(0, this.timeRemaining - dt);
+        this.timeRemaining = this.timeRemaining <= dt + 1e-8 ? 0 : this.timeRemaining - dt;
       }
 
       // Half-time Sticker stk_20 TIME_REWIND
@@ -819,8 +842,10 @@
 
       // Advance unit timers & cooldowns
       const readyQueue = [];
+      const reverse = this.hasBoss("boss_11");
       ["backstage", "stage", "showcase"].forEach(z => {
-        for (let c = 0; c < 3; c++) {
+        for (let i = 0; i < 3; i++) {
+          const c = reverse && z === "stage" ? 2 - i : i;
           const u = this.grid[z][c];
           if (!u) continue;
           if (u._megaphoneSec > 0) u._megaphoneSec = Math.max(0, u._megaphoneSec - dt);
@@ -933,8 +958,8 @@
       }
 
       // Sticker stk_17 STUN (freeze timer 1.5s every 3 ticks)
-      if (hasSticker(u, "STUN") && u.ticks % 3 === 0) {
-        this.freezeTimerSec += 1.5;
+      if (hasSticker(u, "STUN") && this.freezeBudget > this.freezeTimerSec && u.ticks % 3 === 0) {
+        this.freezeTimerSec = Math.min(this.freezeBudget,this.freezeTimerSec + 1.5);
         this.pushEvent("freeze", u, "⚡ 凍錶 1.5s!");
       }
 
@@ -992,7 +1017,7 @@
           }
 
           const gMult = this.computeGlobalMult(pierce);
-          const gained = p * gMult;
+          const gained = p * gMult * window.Tour.showcase(this, u, pierce);
           this.score += gained;
           u.lastGainValue = p;
           this.pushEvent("score", u, `+${ formatShort(gained) }`);
@@ -1025,28 +1050,14 @@
           }
         }
       } else if (u.zone === "stage") {
-        let mGain = (u.baseM + u.tempM) * effScale * tickCrit;
-        if (!hasSticker(u, "SILENCE") && u.id === "swt_08" && (u.sourceRef.snacksEaten || 0) >= 2) {
-          mGain += 1.8;
-        }
-        if (hasSticker(u, "REFLECT")) {
-          const below = this.grid.backstage[u.col];
-          if (below && below.lastGainValue > 0) mGain += below.lastGainValue * 0.05;
-        }
+        const mGain = this.getStageGain(u,effScale,tickCrit);
+        if (this.route.relay) this.relayBits[u.col] |= 1;
         this.multPool += mGain;
         u.lastGainValue = mGain;
         this.pushEvent("mult", u, `+${mGain.toFixed(2)} Mult`);
       } else if (u.zone === "backstage") {
-        let h = (u.hastePct / 100) * effScale * tickCrit;
-        const stCount = u.stickers.length;
-        if (!hasSticker(u, "SILENCE")) {
-          if (u.id === "clk_02") h += 0.08;
-          if (u.id === "clk_12") h += 0.12 * stCount;
-          if (u.id === "neu_11") h = Math.max(h, 0.42);
-        }
-        if (this.hasBoss("boss_01") && !pierce && !this.isBossImmune(u)) {
-          h *= this.bossFactor(0.5);
-        }
+        if (this.route.relay) this.relayBits[u.col] |= 2;
+        const h = this.getBackstagePush(u,effScale,tickCrit);
 
         if (sniper) {
           const topCarry = [...this.allUnits].sort((a, b) => this.getEffectivePower(b) - this.getEffectivePower(a))[0];
@@ -1555,7 +1566,7 @@
         }
       });
 
-      if (this.score >= this.targetScore && !this.finished) {
+      if (this.score >= this.targetScore && !this.finished && window.Tour.goals(this.stage, this).every(g => g.value >= g.max)) {
         this.finished = true;
         this.won = true;
       }
@@ -1667,7 +1678,7 @@
         const top = [...this.grid.showcase].filter(Boolean).sort((a, b) => this.getEffectivePower(b) - this.getEffectivePower(a))[0];
         if (top) {
           for (let i = 0; i < 3; i++) this.executeUnitTick(top, 1.0, true);
-          this.pushEvent("jackpot", top, "🧬 全息殘影：主力三連爆分!");
+          this.pushEvent("jackpot", top, "🧬 全息殘影：主力連跳 3 次！");
         }
       } else if (cid === "col_12") {
         // Dahao: push all stage units to trigger 1 full wave + x1.20 surge
@@ -1684,7 +1695,8 @@
 
   function formatShort(n) {
     if (!isFinite(n)) return "0";
-    if (n >= 1e12) return n.toExponential(2);
+    if (n >= 1e16) return n.toExponential(2);
+    if (n >= 1e12) return +(n / 1e12).toFixed(2) + "兆";
     if (n >= 1e8) return (n / 1e8).toFixed(2) + "億";
     if (n >= 1e4) return (n / 1e4).toFixed(1) + "萬";
     return Math.round(n).toLocaleString("en-US");
